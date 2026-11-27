@@ -1,0 +1,15 @@
+TROÄ GESTÃO - como colocar no ar (GitHub Pages, grátis)
+
+1) Em github.com, clique em "+" > New repository. Nome: troa-gestao. Marque "Public". Create repository.
+2) Na página do repositório, clique em "uploading an existing file".
+3) Arraste TODOS os arquivos desta pasta (index.html, manifest.json, sw.js, icon-192.png, icon-512.png). Clique em Commit changes.
+4) Settings > Pages > em "Branch" escolha main e a pasta / (root) > Save.
+5) Espere 1 a 2 minutos. O link será: https://SEU-USUARIO.github.io/troa-gestao/
+
+No Supabase (uma vez só):
+A) Authentication > Sign In / Providers > Email: DESLIGUE "Confirm email" e confirme que o mínimo da senha é 6.
+B) Authentication > URL Configuration: em Site URL e em Redirect URLs coloque o link acima.
+C) O PRIMEIRO cadastro feito no sistema vira a Proprietária. Faça o seu antes de passar o link para a equipe.
+D) A equipe toca em "Criar conta"; você aprova em Usuários e permissões > Aguardando aprovação.
+
+Celular: abra o link no Chrome (Android) > menu > "Instalar app". No iPhone: Safari > Compartilhar > "Adicionar à Tela de Início".
