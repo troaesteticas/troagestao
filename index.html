@@ -294,7 +294,56 @@ body .rcw .ft{background:#111}
 :root[data-theme="lilas"] .card{border-radius:28px;border-color:transparent;box-shadow:var(--sh)}
 :root[data-theme="lilas"] button,:root[data-theme="lilas"] .btn{background:linear-gradient(135deg,#7a12c4,#a24df0);color:#fff;border-color:transparent;border-radius:999px}
 :root[data-theme="lilas"] .hello{background:linear-gradient(120deg,#6d10b5,#a24df0 60%,#c88bff);color:#fff}
-:root[data-theme="lilas"] h1,:root[data-theme="neon"] h1,:root[data-theme="pb"] h1{font-family:Lora,Georgia,serif;font-weight:600}
+
+
+/* ===== LAYOUTS dos 3 modelos (estrutura, não só cor) ===== */
+:root[data-theme="pb"] main h1,:root[data-theme="neon"] main h1,:root[data-theme="lilas"] main h1{font-size:34px;letter-spacing:-.01em}
+/* Modelo 1: preto e branco editorial */
+:root[data-theme="pb"]:not([data-mode="escuro"]) body{background:#f4f4f1}
+:root[data-theme="pb"] aside{left:0;top:0;bottom:0;border-radius:0;width:248px;background:#0b0b0b}
+:root[data-theme="pb"] aside a.on{background:#fff;color:#0b0b0b;box-shadow:none;font-weight:600}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .hero .hello{background:#0b0b0b;color:#fff;border-radius:24px}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child{background:#0b0b0b;color:#fff}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child .k,:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child span{color:#bdbdbd}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .kp .v,:root[data-theme="pb"] .grid4 .kp .v{font-size:34px;letter-spacing:-.03em}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .card{box-shadow:none;border:1px solid #e4e4de}
+/* Modelo 2: neon, menu de vidro e blocos em mosaico */
+@media(min-width:901px){
+:root[data-theme="neon"] aside{left:16px;top:16px;bottom:16px;width:230px;border-radius:30px;border:1px solid rgba(255,255,255,.1)}
+:root[data-theme="neon"] main{margin-left:278px}
+:root[data-theme="neon"] .hero{grid-template-columns:5fr 3fr}
+:root[data-theme="neon"] .grid4{grid-template-columns:repeat(4,1fr)}
+:root[data-theme="neon"] .grid4>.kp:first-child{background:linear-gradient(135deg,#6a0fb5,#b13cf5);border-color:transparent;box-shadow:0 20px 60px -20px rgba(160,50,240,.6)}
+:root[data-theme="neon"] .kp .v{font-size:34px;letter-spacing:-.03em;text-shadow:0 0 24px rgba(192,75,255,.45)}
+:root[data-theme="neon"] .two{grid-template-columns:1fr 1fr}
+}
+:root[data-theme="neon"] aside a.on{background:linear-gradient(135deg,#8b1fe0,#c04bff);box-shadow:0 8px 24px -8px rgba(192,75,255,.7);color:#fff}
+:root[data-theme="neon"] aside a{color:#cdbfe6}
+:root[data-theme="neon"] .card a,:root[data-theme="neon"] .card .k{color:var(--mu)}
+:root[data-theme="neon"] .card b,:root[data-theme="neon"] .card h3{color:#fff}
+/* Modelo 3: lilás, menu branco flutuante e hero grande */
+@media(min-width:901px){
+:root[data-theme="lilas"] aside{left:16px;top:16px;bottom:16px;width:230px;border-radius:30px}
+:root[data-theme="lilas"] main{margin-left:278px}
+:root[data-theme="lilas"] .hero{grid-template-columns:1fr}
+:root[data-theme="lilas"] .hero .gauge{display:none}
+:root[data-theme="lilas"] .hero .hello{padding:34px 38px;min-height:190px;border-radius:30px}
+:root[data-theme="lilas"] .grid4{grid-template-columns:repeat(2,1fr)}
+}
+:root[data-theme="lilas"] aside{color:#2a1740}
+:root[data-theme="lilas"] aside a{color:#7b6a93;border-radius:999px}
+:root[data-theme="lilas"] aside a.on{background:linear-gradient(135deg,#7a12c4,#a24df0);color:#fff;box-shadow:0 8px 20px -8px rgba(122,18,196,.6)}
+:root[data-theme="lilas"] aside h6{color:#9a8bb0}
+:root[data-theme="lilas"] body{background:#f6f1fc}
+:root[data-theme="lilas"] .kp{border-radius:28px}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child .v,:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child b{color:#fff}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .grid4>.kp:first-child svg{stroke:#fff}
+:root[data-theme="lilas"] aside .logo,:root[data-theme="lilas"] aside img,:root[data-theme="lilas"] aside svg.lg{filter:none;color:#7a12c4}
+:root[data-theme="lilas"] aside>div:first-child,:root[data-theme="lilas"] aside .logo{color:#7a12c4!important}
+:root[data-theme="lilas"] aside img{filter:invert(1) brightness(.35) sepia(1) hue-rotate(235deg) saturate(6)}
+:root[data-theme="lilas"] aside,:root[data-theme="lilas"] aside .k,:root[data-theme="lilas"] aside div{color:#6b5a85}
+:root[data-theme="lilas"] aside button{background:#f1e7fc;color:#6d10b5;box-shadow:none}
+:root[data-theme="neon"] .hero .hello button,:root[data-theme="neon"] .hero .hello a{background:rgba(255,255,255,.2);color:#fff;box-shadow:none}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1530,7 +1579,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · crm v13";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · nome v16";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1680,6 +1729,9 @@ document.addEventListener("touchend",function(e){if(!T.on){clearTimeout(T.t);T.x
 document.addEventListener("click",function(e){if(window.__kdrag){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener("touchcancel",clr,{passive:true});
 })();
+
+/* ===== Saudação só com o primeiro nome ===== */
+(function(){var _d=R.dashboard;R.dashboard=function(){var h=_d.apply(this,arguments);if(typeof h!="string")return h;return h.replace(/(<h2>(?:Bom dia|Boa tarde|Boa noite)), ([^<]*)(<\/h2>)/,function(m,a,n,z){var f=n.replace(/&[a-z#0-9]+;/gi,"").trim().split(/[\s._-]+/)[0].replace(/[0-9]+$/,"");try{var sv=localStorage.getItem("troa_nome1");if(sv)f=sv;else if(/^rebeca/i.test(f))f="Rebeca"}catch(e){}if(!f)return a+z;f=f.charAt(0).toUpperCase()+f.slice(1).toLowerCase();return a+", "+f+z})}})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
