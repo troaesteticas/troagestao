@@ -187,6 +187,8 @@ button,.g{min-height:44px}
 }
 
 @media(max-width:800px){body.hasbn .top #mt,body.hasbn .top .av{display:none!important}body.hasbn .top{gap:8px}body.hasbn .top #th{font-size:13px;padding:9px 12px}}
+
+.ev .eh{color:#fff}.ev{border-color:#0003}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1253,7 +1255,7 @@ R.agLista=function(){var act=AFL.q||AFL.p||AFL.a||AFL.b;var AG0=AG,od=AGD,html;
  html=html.replace(/(<tr class="cl" data-ag="(\d+)">[\s\S]*?)<\/tr>/g,function(m,a,k){var x=AG0[+k];return a+"<td>"+(x?waBtn(x.tel,x.c):"")+"</td></tr>"}).replace("<th>Lembrete</th></tr>","<th>Lembrete</th><th>WhatsApp</th></tr>");
  var i=html.indexOf('<div class="grid" style="margin-bottom:12px">');
  if(i>=0)html=html.slice(0,i)+fBar("af",AFL,act?'<div class="k" style="margin-top:8px">Mostrando todos os dias com esses filtros. Os cartões abaixo refletem o resultado.</div>':"")+html.slice(i);
- return html};
+ return stRe(html)};
 window.agLista=function(){return R.agLista()};
 function fRe(id,pos){route();var e=document.getElementById(id);if(e){e.focus();try{if(pos!=null)e.setSelectionRange(pos,pos)}catch(_e){}}}
 function fHandle(ev){var t=ev.target,id=t.id||"";var m=id.match(/^(cf|af)([qpabx])$/);if(!m)return false;var F=m[1]=="cf"?CF:AFL;if(m[2]=="x"){if(ev.type!="click")return true;F.q=F.p=F.a=F.b="";route();return true}if(ev.type=="click")return true;if(m[2]=="q"&&ev.type!="input")return true;if(m[2]!="q"&&ev.type!="change")return true;F[m[2]]=t.value;fRe(id,m[2]=="q"?t.selectionStart:null);return true}
@@ -1353,10 +1355,16 @@ var _agr3=R.agenda;
 R.agenda=function(x){if(!mobOn()||AGV=="lista")return _agr3(x);var d=/^\d{4}-\d{2}-\d{2}$/.test(AGD)?AGD:hoje();AG.forEach(function(a,i){a.i=i});
  var L=AG.filter(function(a){return a.d==d}).sort(function(a,b){return a.h1<b.h1?-1:a.h1>b.h1?1:0}),tot=L.reduce(function(t,a){return t+(a.p||0)},0);
  return head("Agenda",'<button id="nag">+ Novo</button>')+'<div class="mdn"><button class="g" type="button" data-mad="-1" aria-label="Dia anterior">‹</button><div class="mdd"><b>'+esc(["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"][new Date(d+"T12:00:00").getDay()])+"</b><span>"+fd(d)+'</span></div><button class="g" type="button" data-mad="1" aria-label="Próximo dia">›</button></div><div style="display:flex;gap:8px;margin:0 0 12px"><button class="g" type="button" data-mad="0" style="flex:1">Hoje</button><input type="date" id="mad" value="'+d+'" style="flex:1"><button class="g" type="button" data-av="lista" style="flex:1">Lista</button></div><div class="k" style="margin-bottom:8px">'+L.length+" atendimento(s) · "+brl(tot)+"</div>"+
- (L.map(function(a){var st=stB(a.st);return'<div class="card mac" data-mi="'+a.i+'"><div class="mah"><span>'+a.h1+" – "+a.h2+'</span><span class="'+st[1]+'">'+st[0]+"</span></div><b>"+esc(a.c)+'</b><div class="k">'+esc(a.s)+'</div><div class="mab"><span>'+brl(a.p)+"</span>"+waBtn(a.tel,a.c)+"</div></div>"}).join("")||'<div class="card"><p class="k">Nenhum atendimento neste dia.</p></div>')};
+ (L.map(function(a){var st=stB(a.st);return'<div class="card mac" data-mi="'+a.i+'" style="border-left:6px solid '+(STC[st[0]]||STC["A confirmar"])[0]+'"><div class="mah"><span>'+a.h1+" – "+a.h2+"</span>"+stBadge(st[0])+"</div><b>"+esc(a.c)+'</b><div class="k">'+esc(a.s)+'</div><div class="mab"><span>'+brl(a.p)+"</span>"+waBtn(a.tel,a.c)+"</div></div>"}).join("")||'<div class="card"><p class="k">Nenhum atendimento neste dia.</p></div>')};
 document.addEventListener("click",function(ev){var t=ev.target,m=t.closest&&t.closest("[data-mad]");if(m){var d=/^\d{4}-\d{2}-\d{2}$/.test(AGD)?AGD:hoje(),k=+m.dataset.mad;AGD=k?addDia(d,k):hoje();route();return}
  var c=t.closest&&t.closest(".mac");if(c&&!t.closest("a,button"))agModal(+c.dataset.mi)});
 document.addEventListener("change",function(ev){if(ev.target.id=="mad"&&ev.target.value){AGD=ev.target.value;route()}});
+
+/* Cores de status da agenda */
+var STC={"A confirmar":["#d97706","#fde68a","#fef3c7","#b45309"],"Confirmado":["#15803d","#bbf7d0","#dcfce7","#15803d"],"Realizado":["#1d4ed8","#bfdbfe","#dbeafe","#1d4ed8"],"Cancelado":["#b91c1c","#fecaca","#fee2e2","#b91c1c"],"Faltou":["#4b5563","#e5e7eb","#e5e7eb","#374151"],"Não comparecimento":["#4b5563","#e5e7eb","#e5e7eb","#374151"]};
+Object.keys(STC).forEach(function(k){EVC[k]=[STC[k][0],STC[k][1],0]});
+function stBadge(t){var c=STC[t]||STC["A confirmar"];return'<span class="b" style="background:'+c[2]+";color:"+c[3]+';font-weight:700">'+esc(t)+"</span>"}
+function stRe(h){return h.replace(/<span class="b (?:ok|wa|er)">(A confirmar|Confirmado|Realizado|Cancelado|Faltou|Não comparecimento)<\/span>/g,function(m,t){return stBadge(t)})}
 var adm0=MENU.filter(function(g){return g[0]=="Início"})[0];if(adm0&&!adm0[1].some(function(x){return x[0]=="assistente"}))adm0[1].push(["assistente","Assistente de IA"]);if(adm0&&!adm0[1].some(function(x){return x[0]=="instagram"}))adm0[1].push(["instagram","Instagram"]);
 var STAR="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z";
 function igico(){document.querySelectorAll('#sb a[data-r="instagram"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IGI+'"/></svg>')})}function star(){document.querySelectorAll('#sb a[data-r="assistente"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>')})}
