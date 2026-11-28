@@ -273,6 +273,7 @@ body .rcw .rbn{background:#efefef;color:#111}
 body .rcw .rln{border-top:1px solid #111}body .rcw .rlb{color:#111}
 body .rcw .rad{color:#444}body .rcw .rad b{color:#111}
 body .rcw .ft{background:#111}
+.spe{display:flex;gap:8px;flex-wrap:wrap}.spe input{flex:1;min-width:220px}#spc iframe{display:block}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1488,7 +1489,7 @@ window.__PU={PU:PU,paint:puPaint};var _db0=R.dashboard;R.dashboard=function(x){s
 var _nt0=R.notificacoes;R.notificacoes=function(x){setTimeout(puInit,0);return _nt0(x)+'<div class="card" id="pucard" style="margin-top:14px">'+puHtml()+"</div>"};
 
 /* Visão geral personalizável (por pessoa) */
-var VGL=[["hello","Saudação e atalhos rápidos"],["gauge","Meta do mês"],["kpis","Indicadores (faturamento, recebido, despesas, lucro)"],["agenda","Agenda de hoje"],["alert","Precisa de você"],["graf","Gráfico faturamento × despesas"],["com","Comercial"],["mkt","Marketing"],["op","Operação e equipe"],["atl","Atalhos"]];
+var VGL=[["hello","Saudação e atalhos rápidos"],["gauge","Meta do mês"],["kpis","Indicadores (faturamento, recebido, despesas, lucro)"],["agenda","Agenda de hoje"],["alert","Precisa de você"],["graf","Gráfico faturamento × despesas"],["com","Comercial"],["mkt","Marketing"],["op","Operação e equipe"],["atl","Atalhos"],["musica","Música da clínica (Spotify)"]];
 function vgKey(){var c=window.AUTH&&AUTH.cur?AUTH.cur():null,u=window.TROA_UID&&TROA_UID();return"troa_vg_"+String(u||(c&&(c.id||c.e||c.n))||"local").toLowerCase()}
 function vgGet(){try{return JSON.parse(localStorage.getItem(vgKey())||"{}")||{}}catch(e){return{}}}
 function vgSet(o){try{localStorage.setItem(vgKey(),JSON.stringify(o))}catch(e){}}
@@ -1508,7 +1509,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · recibo v8";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · música v9";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1559,6 +1560,16 @@ document.addEventListener("change",function(ev){var t=ev.target;if(t.id!="rfhf"|
 /* Nome do arquivo ao salvar em PDF */
 (function(){var P0=window.print.bind(window),T0=null;function back(){if(T0!==null){document.title=T0;T0=null}}window.addEventListener("afterprint",back);
 window.print=function(){var md=document.getElementById("md"),open=md&&md.style.display!="none",nome=null;if(open&&md.querySelector(".rcw"))nome="Recibo Clinica Troa Estéticas";else if(document.querySelector(".dcw"))nome="Declaração Clinica Troa Estéticas";if(nome){if(T0===null)T0=document.title;document.title=nome}try{P0()}finally{setTimeout(back,1500)}}})();
+/* Música da clínica (Spotify) na Visão geral */
+function spParse(u){u=String(u||"").trim();var m=/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|track|show|episode)\/([A-Za-z0-9]+)/.exec(u)||/^spotify:(playlist|album|artist|track|show|episode):([A-Za-z0-9]+)/.exec(u);return m?{t:m[1],id:m[2]}:null}
+function spGet(){try{FINX.init();return FINX.FIN.musica||null}catch(e){return null}}
+function spHtml(edit){var m=spGet(),ed=edit||!m;
+ var box='<div class="spe"><input id="spin" placeholder="Cole aqui o link da playlist do Spotify" value="'+(m?esc("https://open.spotify.com/"+m.t+"/"+m.id):"")+'"><button type="button" id="spsv">Salvar</button>'+(m?'<button type="button" class="g" id="spcx">Cancelar</button>':"")+'</div><div class="k" id="spmsg">No Spotify: três pontinhos da playlist › Compartilhar › Copiar link.</div>';
+ return'<div class="card" data-vg="musica" id="spc"><div class="ovh"><b>🎵 Música da clínica</b>'+(m&&!ed?'<span><a class="g" href="https://open.spotify.com/'+m.t+"/"+m.id+'" target="_blank" rel="noopener" style="padding:6px 10px;border-radius:999px;text-decoration:none">Abrir no Spotify</a> <button type="button" class="g" id="spch" style="padding:6px 10px">Trocar</button></span>':"")+"</div>"+
+ (m&&!ed?'<iframe title="Spotify" src="https://open.spotify.com/embed/'+m.t+"/"+m.id+'?utm_source=generator" width="100%" height="152" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" style="border-radius:12px;margin-top:8px;border:0"></iframe><div class="k">Para sair no radinho: conecte o Bluetooth no aparelho que vai tocar e aperte play. Para tocar a música completa, entre na sua conta do Spotify neste navegador.</div>':'<div class="k" style="margin:4px 0 8px">Cole o link da playlist da clínica para tocar daqui.</div>'+box)+"</div>"}
+function spPaint(edit){var c=$q("#spc");if(!c)return;c.outerHTML=spHtml(edit);vgApply()}
+var _db1=R.dashboard;R.dashboard=function(x){return _db1(x)+spHtml(false)};
+document.addEventListener("click",function(ev){var t=ev.target;if(!t||!t.id)return;if(t.id=="spch")spPaint(true);else if(t.id=="spcx")spPaint(false);else if(t.id=="spsv"){var v=spParse($q("#spin").value);if(!v){var m=$q("#spmsg");if(m){m.textContent="Não reconheci esse link. Use o link copiado do Spotify (open.spotify.com/playlist/...).";m.style.color="#d14a5a"}return}try{FINX.init();FINX.FIN.musica=v;FINX.save()}catch(e){}spPaint(false);toast("Playlist salva.")}});
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
