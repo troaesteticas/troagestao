@@ -1579,7 +1579,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · busca v18";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · tamanho v19";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1793,6 +1793,12 @@ $("#bs-r").onclick=function(e){var b=e.target.closest("[data-bs]");if(!b)return;
 document.addEventListener("keydown",function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()=="k"){e.preventDefault();bsModal()}});
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#bsb,#sob");if(!b)return;if(b.id=="bsb")bsModal();else somModal()});
 (function(){var _r=window.route;if(typeof _r!="function")return;var w=function(){var r=_r.apply(this,arguments);try{var tp=$q("#th");if(tp){if(!$q("#bsb"))tp.insertAdjacentHTML("beforebegin",'<button type="button" class="g" id="bsb">🔍 Buscar</button>');if(!$q("#sob"))tp.insertAdjacentHTML("beforebegin",'<button type="button" class="g" id="sob">🔔 Sons</button>')}}catch(e){}return r};window.route=w;try{route=w}catch(e){}})();
+
+/* ===== Tamanho da tela (zoom) ===== */
+function tamGet(){try{return localStorage.getItem("troa_tam")||"90"}catch(e){return"90"}}
+function tamSet(v){try{localStorage.setItem("troa_tam",v)}catch(e){}document.documentElement.style.zoom=(+v/100)}
+tamSet(tamGet());
+(function(){var _m=window.modal;if(!_m)return;var w=function(h){var ap=typeof h=="string"&&h.indexOf('id="ap1"')>-1;if(ap){var t=tamGet();h=h.replace('</div>"','</div>"');h=h.replace(/(<\/select><\/label>)(<\/div>)$/,'$1<label class="k" style="display:grid;gap:3px">Tamanho da tela<select id="ap3">'+[["100","Normal (100%)"],["90","Compacto (90%)"],["80","Bem compacto (80%)"],["70","Mínimo (70%)"]].map(function(o){return'<option value="'+o[0]+'"'+(o[0]==t?" selected":"")+'>'+o[1]+"</option>"}).join("")+"</select></label>$2")}var r=_m.apply(this,arguments.length?[h].concat([].slice.call(arguments,1)):arguments);if(ap){var e=document.getElementById("ap3");if(e)e.onchange=function(){tamSet(this.value)}}return r};w.__tm=1;window.modal=w;try{modal=w}catch(e){}})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
