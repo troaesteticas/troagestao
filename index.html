@@ -189,6 +189,10 @@ button,.g{min-height:44px}
 @media(max-width:800px){body.hasbn .top #mt,body.hasbn .top .av{display:none!important}body.hasbn .top{gap:8px}body.hasbn .top #th{font-size:13px;padding:9px 12px}}
 
 .ev .eh{color:#fff}.ev{border-color:#0003}
+
+.cdd{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px}.cdd span{color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;line-height:16px}
+.cdl{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 10px;font-size:12px}.cdl span{display:inline-flex;align-items:center;gap:5px}.cdl i{width:11px;height:11px;border-radius:50%;display:inline-block}
+@media(max-width:700px){.cdd span{padding:0 5px;font-size:10px;line-height:14px}}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1365,6 +1369,35 @@ var STC={"A confirmar":["#d97706","#fde68a","#fef3c7","#b45309"],"Confirmado":["
 Object.keys(STC).forEach(function(k){EVC[k]=[STC[k][0],STC[k][1],0]});
 function stBadge(t){var c=STC[t]||STC["A confirmar"];return'<span class="b" style="background:'+c[2]+";color:"+c[3]+';font-weight:700">'+esc(t)+"</span>"}
 function stRe(h){return h.replace(/<span class="b (?:ok|wa|er)">(A confirmar|Confirmado|Realizado|Cancelado|Faltou|Não comparecimento)<\/span>/g,function(m,t){return stBadge(t)})}
+
+var _cal0=R.calendario;R.calendario=function(x){var h=_cal0(x),by={};AG.forEach(function(a){var s=stB(a.st)[0];(by[a.d]=by[a.d]||{})[s]=(by[a.d][s]||0)+1});
+var ORD=["A confirmar","Confirmado","Realizado","Cancelado","Faltou","Não comparecimento"];
+h=h.replace(/(<div class="cd[^"]*" data-cd="([\d-]+)" style=")[^"]*("><b>\d+<\/b>)(?:<div class="n">[^<]*<\/div>)?/g,function(m,a,k,b){var o=by[k];if(!o)return a+b;var n=0,ch=ORD.filter(function(s){return o[s]}).map(function(s){n+=o[s];return'<span title="'+s+'" style="background:'+STC[s][0]+'">'+o[s]+"</span>"}).join("");return a+b+'<div class="cdd">'+ch+"</div>"});
+var lg='<div class="cdl">'+["A confirmar","Confirmado","Realizado","Cancelado","Faltou"].map(function(s){return'<span><i style="background:'+STC[s][0]+'"></i>'+s+"</span>"}).join("")+"</div>";
+h=h.replace('<div class="cal">',lg+'<div class="cal">');return stRe(h)};
+
+var PU={ok:("serviceWorker" in navigator)&&("PushManager" in window)&&("Notification" in window),sub:null,prefs:{agenda:true,demandas:true},load:1};
+function puB64(s){var p="=".repeat((4-s.length%4)%4),b=(s+p).replace(/-/g,"+").replace(/_/g,"/"),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o}
+function puHtml(){var h='<b>Notificações no celular</b>';
+ if(!window.TROA_API)return h+'<p class="k">Os avisos automáticos funcionam na versão online do app (troaesteticas.github.io/troagestao), depois de entrar com seu login.</p>';
+ if(!PU.ok)return h+'<p class="k">Este navegador não aceita notificações. No iPhone: abra o site no Safari, toque em Compartilhar › Adicionar à Tela de Início e abra o app pelo ícone. No Android use o Chrome.</p>';
+ if(window.Notification&&Notification.permission=="denied")return h+'<p class="k">As notificações estão bloqueadas neste aparelho. Toque no cadeado ao lado do endereço do site › Permissões › Notificações › Permitir, e volte aqui.</p>';
+ if(PU.load)return h+'<p class="k">Verificando…</p>';
+ if(!PU.sub)return h+'<p class="k">Receba avisos automáticos neste aparelho: agenda do dia, agenda de amanhã e demandas com prazo vencendo. Cada pessoa da equipe ativa no seu próprio celular.</p><button id="pu-on">Ativar neste aparelho</button>';
+ return h+'<p class="k"><span class="b ok">Ativadas neste aparelho</span></p><div style="display:flex;gap:18px;flex-wrap:wrap;margin:8px 0"><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="pu-ag" style="width:auto"'+(PU.prefs.agenda!==false?" checked":"")+'> Agenda (08:00 hoje · 18:00 amanhã)</label><label style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="pu-dm" style="width:auto"'+(PU.prefs.demandas!==false?" checked":"")+'> Demandas vencendo/atrasadas (08:00)</label></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="pu-test">Enviar teste agora</button><button class="g" id="pu-off">Desativar neste aparelho</button></div>'}
+function puPaint(){var e=$("#pucard");if(e)e.innerHTML=puHtml()}
+function puInit(){if(!PU.ok||!window.TROA_API){PU.load=0;puPaint();return}
+ navigator.serviceWorker.ready.then(function(r){return r.pushManager.getSubscription()}).then(function(s){PU.sub=s;if(!s){PU.load=0;puPaint();return}
+  return TROA_API("GET","/rest/v1/push_subs?select=prefs&endpoint=eq."+encodeURIComponent(s.endpoint)).then(function(a){if(a&&a[0]&&a[0].prefs)PU.prefs=a[0].prefs;else{PU.sub=null}}).catch(function(){}).then(function(){PU.load=0;puPaint()})}).catch(function(){PU.load=0;puPaint()})}
+function puErr(x){toast(/push_subs|push_config|relation/i.test(x&&x.message||"")?"Falta rodar o SQL das notificações no Supabase.":"Não deu: "+((x&&x.message)||x))}
+function puOn(){Notification.requestPermission().then(function(p){if(p!="granted"){puPaint();return}
+ return TROA_IG.call({action:"push_chave"}).then(function(j){if(!j||!j.pub)throw new Error("Função do Supabase ainda não atualizada.");return navigator.serviceWorker.ready.then(function(r){return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:puB64(j.pub)})})}).then(function(s){PU.sub=s;var o=s.toJSON();return TROA_API("POST","/rest/v1/push_subs?on_conflict=endpoint",{endpoint:o.endpoint,user_id:TROA_UID(),sub:o,prefs:PU.prefs},{Prefer:"resolution=merge-duplicates,return=minimal"})}).then(function(){toast("Notificações ativadas.");puPaint()})}).catch(function(x){PU.sub=null;puErr(x);puPaint()})}
+function puPref(){PU.prefs={agenda:!!($("#pu-ag")||{}).checked,demandas:!!($("#pu-dm")||{}).checked};if(PU.sub)TROA_API("PATCH","/rest/v1/push_subs?endpoint=eq."+encodeURIComponent(PU.sub.endpoint),{prefs:PU.prefs},{Prefer:"return=minimal"}).then(function(){toast("Preferências salvas.")}).catch(puErr)}
+function puOff(){var s=PU.sub;if(!s)return;TROA_API("DELETE","/rest/v1/push_subs?endpoint=eq."+encodeURIComponent(s.endpoint),null,{Prefer:"return=minimal"}).catch(function(){}).then(function(){return s.unsubscribe()}).then(function(){PU.sub=null;toast("Notificações desativadas neste aparelho.");puPaint()})}
+document.addEventListener("click",function(e){var t=e.target.closest&&e.target.closest("#pu-on,#pu-test,#pu-off");if(!t)return;if(t.id=="pu-on")puOn();else if(t.id=="pu-off")puOff();else TROA_IG.call({action:"push_testar"}).then(function(j){toast(j&&j.ok?"Teste enviado. Olhe as notificações do aparelho.":"Não consegui enviar o teste.")}).catch(puErr)});
+document.addEventListener("change",function(e){if(e.target&&(e.target.id=="pu-ag"||e.target.id=="pu-dm"))puPref()});
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",function(e){if(e.data&&e.data.go)location.hash=String(e.data.go).replace(/^#/,"")});
+window.__PU={PU:PU,paint:puPaint};var _nt0=R.notificacoes;R.notificacoes=function(x){setTimeout(puInit,0);return _nt0(x)+'<div class="card" id="pucard" style="margin-top:14px">'+puHtml()+"</div>"};
 var adm0=MENU.filter(function(g){return g[0]=="Início"})[0];if(adm0&&!adm0[1].some(function(x){return x[0]=="assistente"}))adm0[1].push(["assistente","Assistente de IA"]);if(adm0&&!adm0[1].some(function(x){return x[0]=="instagram"}))adm0[1].push(["instagram","Instagram"]);
 var STAR="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z";
 function igico(){document.querySelectorAll('#sb a[data-r="instagram"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IGI+'"/></svg>')})}function star(){document.querySelectorAll('#sb a[data-r="assistente"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>')})}
@@ -1459,7 +1492,7 @@ function go(){msg("");var e=ident($q("#em").value),p=$q("#pw").value;if(!e)retur
  msg("Entrando…",true);req("POST","/auth/v1/token?grant_type=password",{email:e,password:p}).then(function(j){setSess(j);try{var rb=document.getElementById("sbrm");if(!rb||rb.checked)ORIG.call(localStorage,LK,shown(e));else localStorage.removeItem(LK)}catch(_){}return afterAuth()}).catch(function(x){msg(tr(x.message))})}
 document.addEventListener("click",function(ev){var t=ev.target;if(t.id=="sbtg"){ev.preventDefault();mode=mode=="up"?"in":"up";uiLogin()}
  else if(t.id=="sbfg"){ev.preventDefault();var e=ident($q("#em").value);if(!e)return msg("Digite seu usuário ou e-mail acima e toque em Esqueci a senha de novo.");if(/@troa\.app$/.test(e))return msg("Peça à proprietária para redefinir sua senha em Usuários.");recover(e,function(){msg("Enviamos um e-mail para "+e+" com o link para criar uma nova senha.",true)})}});
-window.TROA_IG={call:function(b){return req("POST","/functions/v1/super-processor",b,null,true)}};window.TROA_IA={on:function(){return !!(READY&&S)},call:function(m){return req("POST","/functions/v1/bright-action",{messages:m},null,true)}};
+window.TROA_API=function(m,p,b,h){return api(m,p,b,h)};window.TROA_UID=function(){return S&&S.uid};window.TROA_IG={call:function(b){return req("POST","/functions/v1/super-processor",b,null,true)}};window.TROA_IA={on:function(){return !!(READY&&S)},call:function(m){return req("POST","/functions/v1/bright-action",{messages:m},null,true)}};
 function recover(email,ok){req("POST","/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email:email}).then(ok).catch(function(x){toast(tr(x.message))})}
 /* ---- trocar a própria senha ---- */
 function pwModal(){modal("<b>Definir minha senha</b><div class='dfm' style='margin-top:8px'><label class='k' style='display:grid;gap:3px'>Nova senha (6 números)<input id='np1' type='password' inputmode='numeric' maxlength='6' autocomplete='new-password'></label><label class='k' style='display:grid;gap:3px'>Repita a nova senha<input id='np2' type='password' inputmode='numeric' maxlength='6' autocomplete='new-password'></label></div><div class='k' id='npm'></div><button id='npk'>Salvar senha</button>");
