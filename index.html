@@ -1251,7 +1251,7 @@ function rcHtml(a){var n=rcNext(a),ex=ext(a.p)||"",pg=a.pg?pgtxt(a):"";pg=pg.cha
  '<div class="rr">'+rcFld("CPF (QUANDO NECESSÁRIO)","",true)+rcFld("DATA DO PAGAMENTO",fd(hoje()))+'</div>'+
  rcFld("VALOR POR EXTENSO",esc(ex.charAt(0).toUpperCase()+ex.slice(1)))+
  rcFld("REFERENTE A / DESCRIÇÃO DO SERVIÇO OU PAGAMENTO",esc(a.s)+(a.d?" · atendimento de "+fd(a.d):""),true,46)+
- '<div class="rr">'+rcFld("FORMA DE PAGAMENTO",esc(pg)||"&nbsp;",true)+rcFld("PARCELA / QUITAÇÃO (SE APLICÁVEL)",esc(parc)||"&nbsp;",true)+'</div>'+
+ rcFld("FORMA DE PAGAMENTO",esc(a.pg||"")||"&nbsp;",true)+
  rcFld("RAZÃO SOCIAL / NOME DO EMITENTE","Troä Clínica de Estética Avançada")+
  '<div class="rr">'+rcFld("CNPJ / CPF DO EMITENTE",cnpjf())+rcFld("RESPONSÁVEL PELA EMISSÃO","",true)+'</div></div>'+
  '<div class="rsg"><img src="'+IMG_SIG+'" alt=""><div class="rln"></div><div class="rlb">Assinatura do responsável</div></div>'+
@@ -1275,6 +1275,25 @@ function agEd(i){var a=AG[i];if(!a)return;var du=Math.max(5,tmin(a.h2)-tmin(a.h1
  modal('<b>Editar agendamento</b><div class="k">Cliente</div><input id="ec" list="ncl2" value="'+esc(a.c)+'"><datalist id="ncl2">'+PAC.slice(0,400).map(function(p){return'<option value="'+esc(p.n)+'">'}).join("")+'</datalist><div class="k">Serviço (mais de um, separe por vírgula)</div><input id="es" list="nsl2" value="'+esc(a.s)+'"><datalist id="nsl2">'+SV.map(function(x){return'<option value="'+esc(x.n)+'">'}).join("")+'</datalist><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><div class="k">Data</div><input type="date" id="ed" value="'+esc(a.d)+'"></div><div><div class="k">Horário inicial</div><input type="time" id="eh" value="'+esc(a.h1)+'"></div><div><div class="k">Duração (minutos)</div><input type="number" id="em" min="5" step="5" value="'+du+'"></div><div><div class="k">Preço (R$)</div><input type="number" id="ep" min="0" step="0.01" value="'+a.p+'"></div></div><div class="k">Observação</div><input id="eo" value="'+esc(a.ob||"")+'"><button id="eok">Salvar alterações</button>');
  $("#eok").onclick=function(){var c=$("#ec").value.trim(),sv=$("#es").value.trim(),d=$("#ed").value,h=$("#eh").value;if(c.length<2||!sv||!d||!h){alert("Informe cliente, serviço, data e horário.");return}var m=parseInt($("#em").value,10)||60,pr=parseFloat($("#ep").value)||0;if(pr!==a.p&&a.p0===undefined)a.p0=a.p;a.c=c;a.s=sv;a.d=d;a.h1=h;a.h2=hm(tmin(h)+m);a.p=pr;a.ob=$("#eo").value.trim();AGD=d;$("#md").style.display="none";route();toast("Agendamento atualizado.")}}
 function pacDup(){var nm={},ph={};PAC.forEach(function(p){var k=nk(p.n),d=tdig(p.t);nm[k]=(nm[k]||0)+1;if(d.length>=10)ph[d]=(ph[d]||0)+1});return function(p){return nm[nk(p.n)]>1||(tdig(p.t).length>=10&&ph[tdig(p.t)]>1)}}
+
+/* Limpar agendamentos duplicados (mesmo cliente, dia e horário): mantém o mais recente */
+function agDupGroups(){var g={};AG.forEach(function(a,i){var k=nk(a.c)+"|"+a.d+"|"+a.h1;(g[k]=g[k]||[]).push(i)});return Object.keys(g).map(function(k){return g[k]}).filter(function(x){return x.length>1})}
+var _agr=R.agenda;
+R.agenda=function(x){var h=_agr(x),n=agDupGroups().reduce(function(t,g){return t+g.length-1},0);if(n&&lv()>=2)h=h.replace('<button id="nag">','<button class="g" id="agdd">Limpar duplicados ('+n+')</button><button id="nag">');return h};
+document.addEventListener("click",function(ev){if(ev.target.id!="agdd")return;var G=agDupGroups(),n=G.reduce(function(t,g){return t+g.length-1},0);if(!n)return;
+ modal('<b>Limpar duplicados da agenda</b><div class="k">Encontrei '+n+' agendamento(s) repetido(s) (mesmo cliente, dia e horário). Vou manter o mais recente de cada grupo e apagar os outros. Forma de pagamento, telefone e observação preenchidos nos antigos são aproveitados se o mais recente estiver sem.</div><div style="max-height:240px;overflow:auto">'+G.map(function(g){var a=AG[g[g.length-1]];return'<div class="k" style="margin-top:6px">'+esc(a.c)+" · "+fd(a.d)+" "+a.h1+" · "+g.length+" cópias</div>"}).join("")+'</div><button id="agddok">Apagar '+n+' duplicado(s)</button>');
+ $("#agddok").onclick=function(){var del={};G.forEach(function(g){var keep=AG[g[g.length-1]];g.slice(0,-1).forEach(function(i){var o=AG[i];["pg","bd","pc","tel","ob","lr","rc","p0"].forEach(function(f){if((keep[f]==null||keep[f]==="")&&o[f]!=null&&o[f]!=="")keep[f]=o[f]});del[i]=1})});AG=AG.filter(function(a,i){return!del[i]});$("#md").style.display="none";route();toast(n+" duplicado(s) removido(s).")}});
+
+/* Juros do parcelamento no cartão de crédito */
+function jrFmt(a){var jr=+a.jr||0;return function(n){var t=a.p*(1+(n>1?jr/100:0));return n+"x de "+brl(t/n)+(n>1&&jr?" (total "+brl(t)+")":"")}}
+function jrRefresh(a){var sel=$("#apc");if(!sel)return;var f=jrFmt(a),cur=a.pc||1;sel.innerHTML=[1,2,3,4,5,6,7,8,9,10,11,12].map(function(n){return"<option value='"+n+"'"+(n==cur?" selected":"")+">"+f(n)+"</option>"}).join("");var t=$("#ajt");if(t){var n=a.pc||1,tot=a.p*(1+(n>1?(+a.jr||0)/100:0));t.textContent=(+a.jr&&n>1)?"Total com juros: "+brl(tot)+" (a venda continua registrada em "+brl(a.p)+")":""}}
+var _agm2=window.agModal;
+window.agModal=function(i){_agm2(i);var a=AG[i],box=$("#acr");if(!a||!box)return;
+ box.insertAdjacentHTML("beforeend","<div style='grid-column:1/-1'><div class='k'>Juros do parcelamento (% total, deixe 0 se não houver)</div><input id='ajr' type='number' min='0' step='0.01' value='"+(+a.jr||0)+"'><div id='ajt' class='k' style='margin-top:4px'></div></div>");
+ $("#ajr").oninput=function(){a.jr=Math.max(0,parseFloat(this.value)||0);jrRefresh(a)};
+ var pc=$("#apc");if(pc)pc.addEventListener("change",function(){setTimeout(function(){jrRefresh(a)},0)});
+ var pg=$("#apg");if(pg)pg.addEventListener("change",function(){if(a.pg!="Cartão de crédito")a.jr=0});
+ jrRefresh(a)};
 var adm0=MENU.filter(function(g){return g[0]=="Início"})[0];if(adm0&&!adm0[1].some(function(x){return x[0]=="assistente"}))adm0[1].push(["assistente","Assistente de IA"]);if(adm0&&!adm0[1].some(function(x){return x[0]=="instagram"}))adm0[1].push(["instagram","Instagram"]);
 var STAR="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z";
 function igico(){document.querySelectorAll('#sb a[data-r="instagram"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IGI+'"/></svg>')})}function star(){document.querySelectorAll('#sb a[data-r="assistente"]').forEach(function(a){if(!a.querySelector("svg"))a.insertAdjacentHTML("afterbegin",'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+STAR+'"/></svg>')})}
