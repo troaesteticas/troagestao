@@ -278,6 +278,23 @@ body .rcw .ft{background:#111}
 #lyov{position:fixed;left:0;top:0;width:0;height:0;z-index:70;pointer-events:none}.lyh{position:fixed;width:28px;height:28px;border-radius:8px;background:#8b1fe0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:grab;touch-action:none;font-size:16px;pointer-events:auto;box-shadow:0 2px 8px rgba(60,10,100,.35);user-select:none}.lyh.sb{background:#fff;color:#5b1a99}
 #lybar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;background:#241a33;color:#fff;border-radius:999px;padding:10px 12px 10px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:13px;white-space:nowrap}#lybar button{padding:7px 14px}
 @media(max-width:700px){#lybar{width:calc(100% - 24px);white-space:normal;flex-wrap:wrap;justify-content:center;bottom:72px}}
+
+/* ===== Modelos de tema: 1 preto/branco moderno, 2 neon escuro, 3 lilás claro ===== */
+:root[data-theme="pb"]:not([data-mode="escuro"]){--bg:#f4f4f1;--bd:#e4e4de;--r:22px}
+:root[data-theme="pb"]:not([data-mode="escuro"]) .card{border-radius:22px;border-color:#e4e4de}
+:root[data-theme="neon"]{--p:#c04bff;--p2:#8b1fe0;--li:rgba(192,75,255,.16);--bg:#0d0714;--card:rgba(255,255,255,.05);--tx:#f3eefb;--mu:#b9a9d4;--bd:rgba(255,255,255,.1);--ok:#4fd6a0;--wa:#f0b64a;--er:#ff7a8c;--r:28px;--sh:0 20px 60px -28px rgba(160,50,240,.55);color-scheme:dark}
+:root[data-theme="neon"] body{background:radial-gradient(1200px 600px at 85% -10%,#2a0b4d 0%,#0d0714 55%,#08040d 100%) fixed;color:var(--tx)}
+:root[data-theme="neon"] aside{background:rgba(255,255,255,.04);border-right:1px solid rgba(255,255,255,.08);backdrop-filter:blur(14px)}
+:root[data-theme="neon"] .card{background:var(--card);border:1px solid var(--bd);border-radius:28px;backdrop-filter:blur(10px)}
+:root[data-theme="neon"] button,:root[data-theme="neon"] .btn{background:linear-gradient(135deg,#8b1fe0,#c04bff);color:#fff;border-color:transparent}
+:root[data-theme="neon"] input,:root[data-theme="neon"] select,:root[data-theme="neon"] textarea{background:rgba(255,255,255,.07);color:#fff;border-color:rgba(255,255,255,.14)}
+:root[data-theme="neon"] .hello{background:linear-gradient(135deg,#6a0fb5,#b13cf5);color:#fff;box-shadow:0 20px 60px -20px rgba(160,50,240,.6)}
+:root[data-theme="lilas"]{--p:#7a12c4;--p2:#a24df0;--li:#f1e7fc;--bg:#f6f1fc;--card:#fff;--tx:#2a1740;--mu:#7b6a93;--bd:#eadff7;--r:28px;--sh:0 10px 40px -24px rgba(122,18,196,.35);color-scheme:light}
+:root[data-theme="lilas"] aside{background:#fff;border-right:0;box-shadow:0 10px 40px -20px rgba(122,18,196,.25);border-radius:0 30px 30px 0}
+:root[data-theme="lilas"] .card{border-radius:28px;border-color:transparent;box-shadow:var(--sh)}
+:root[data-theme="lilas"] button,:root[data-theme="lilas"] .btn{background:linear-gradient(135deg,#7a12c4,#a24df0);color:#fff;border-color:transparent;border-radius:999px}
+:root[data-theme="lilas"] .hello{background:linear-gradient(120deg,#6d10b5,#a24df0 60%,#c88bff);color:#fff}
+:root[data-theme="lilas"] h1,:root[data-theme="neon"] h1,:root[data-theme="pb"] h1{font-family:Lora,Georgia,serif;font-weight:600}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1513,7 +1530,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · organizar v10";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · crm v13";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1620,6 +1637,49 @@ document.addEventListener("click",function(ev){var t=ev.target;if(!t.closest)ret
  if(LAY.on&&t.closest("[data-lk]")&&!t.closest("#lybar")){ev.preventDefault();ev.stopPropagation()}},true);
 window.addEventListener("hashchange",function(){setTimeout(function(){if(LAY.on)layHandles()},200)});
 layMenuApply();window.__LAY={LAY:LAY,layGroups:layGroups,layBlocks:layBlocks,layContainers:layContainers};
+/* ===== Receber pagamento (InfinitePay: InfiniteTap no celular + registro da maquininha) ===== */
+var TAPREF="TroaGestao";
+function tapUrl(a){var m=a.pg=="Cartão de débito"?"debit":"credit";if(!a.oid)a.oid=String(Date.now()).slice(-9);a.tapm=m;var q=["amount="+Math.round(a.p*100),"payment_method="+m];if(m=="credit")q.push("installments="+Math.max(1,Math.min(a.pc||1,Math.floor(a.p))));q.push("order_id="+a.oid,"result_url="+encodeURIComponent(location.origin+location.pathname+"?tapret=1"),"app_client_referrer="+TAPREF,"af_force_deeplink=true");return"infinitepaydash://infinitetap-app?"+q.join("&")}
+function tapHtml(a){var pg=a.pg||"",card=/Cartão/.test(pg);
+ return'<div class="card tapc" id="tapbox" style="margin:10px 0"><b>Receber pagamento</b>'+(a.pago?'<div class="b ok" style="margin:6px 0">Pago em '+fd(a.pgdt||hoje())+(a.nsu?" · código "+esc(String(a.nsu).slice(0,8)):"")+"</div>":'<div class="k" style="margin:4px 0 8px">Escolha a forma de pagamento acima.'+(card?"":" Em dinheiro ou Pix, é só registrar.")+"</div>")+
+ '<div style="display:flex;gap:8px;flex-wrap:wrap">'+(card&&!a.pago?'<button type="button" id="tapgo">📲 Cobrar no celular (InfiniteTap)</button>':"")+(a.pago?'<button type="button" class="g" id="tapun">Desfazer pagamento</button>':'<button type="button" class="g" id="tapok">'+(card?"Já passei na maquininha":"Registrar pagamento")+"</button>")+'</div><div id="tapmsg" class="k"></div>'+(card&&!a.pago?'<div class="k">O InfiniteTap abre o app da InfinitePay no celular. É preciso ter o app instalado e configurado.</div>':"")+"</div>"}
+var _agmTap=agModal;agModal=function(i){_agmTap(i);var a=AG[i],nb=$q("#ntbox");if(!a||!nb||$q("#tapbox"))return;nb.insertAdjacentHTML("beforebegin",tapHtml(a));
+ var rep=function(){var m=$q("#tapbox");if(m)m.outerHTML=tapHtml(a);bindT()},bindT=function(){var g=$q("#tapgo"),k=$q("#tapok"),u=$q("#tapun"),msg=function(t){var m=$q("#tapmsg");if(m)m.textContent=t};
+  if(g)g.onclick=function(){if(!(a.p>=1)){msg("O valor mínimo é R$ 1,00.");return}var go=window.__TAPGO||function(x){location.href=x};msg("Abrindo o app da InfinitePay…");go(tapUrl(a))};
+  if(k)k.onclick=function(){if(!a.pg){msg("Escolha antes a forma de pagamento.");return}a.pago=1;a.pgdt=hoje();route();agModal(i)};
+  if(u)u.onclick=function(){a.pago=0;a.nsu="";a.aut="";route();agModal(i)}};
+ bindT();var sel=$q("#apg");if(sel){var o=sel.onchange;sel.onchange=function(){if(o)o.call(this);rep()}}};
+function tapReturn(){var q=new URLSearchParams(location.search);if(!q.get("tapret"))return;var oid=q.get("order_id"),nsu=q.get("nsu"),warn=q.get("warning"),n=0,t=setInterval(function(){n++;var a=AG.filter(function(x){return String(x.oid)==oid})[0];if(!a&&n<24)return;clearInterval(t);try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}
+  if(!a){toast("Retorno da InfinitePay sem atendimento correspondente.");return}
+  if(nsu&&!warn){a.pago=1;a.pgdt=hoje();a.nsu=nsu;a.aut=q.get("aut")||"";var cb=(q.get("card_brand")||"").toLowerCase();(typeof BD!="undefined"?BD:[]).forEach(function(b){if(b&&cb&&cb.indexOf(String(b).toLowerCase())>=0)a.bd=b});if(!a.pg)a.pg=a.tapm=="debit"?"Cartão de débito":"Cartão de crédito";route();toast("Pagamento recebido: "+a.c+" · "+brl(a.p))}else toast("O pagamento não foi concluído na InfinitePay.")},500)}
+tapReturn();
+
+/* ===== Modelos de tema (Aparência) ===== */
+(function(){var _m=window.modal;if(!_m||_m.__tm)return;var w=function(h){if(typeof h=="string"&&h.indexOf('id=\\"ap1\\"')<0&&h.indexOf('id="ap1"')>-1){var t=TEMA();h=h.replace(/<select id="ap1">[\s\S]*?<\/select>/,'<select id="ap1"><option value="roxo"'+(t=="roxo"?" selected":"")+'>Roxo e branco (atual)</option><option value="pb"'+(t=="pb"?" selected":"")+'>Modelo 1 · Preto e branco</option><option value="neon"'+(t=="neon"?" selected":"")+'>Modelo 2 · Roxo neon escuro</option><option value="lilas"'+(t=="lilas"?" selected":"")+'>Modelo 3 · Lilás claro e suave</option></select>')}return _m.apply(this,arguments.length?[h].concat([].slice.call(arguments,1)):arguments)};w.__tm=1;window.modal=w;try{modal=w}catch(e){}})();
+
+/* ===== CRM: tipo, observação no cartão e arrastar no celular ===== */
+(function(){
+var TPS=["Cliente potencial","Cliente","Ex-cliente"],TC={"Cliente potencial":["#efe0ff","#5b12a0"],"Cliente":["#0b0b0b","#fff"],"Ex-cliente":["#e4e4de","#555"]};
+function tpOf(x){return x.tp||(x.e==4?"Cliente":"Cliente potencial")}
+var _c=R.crm;R.crm=function(){var h=_c.apply(this,arguments);
+h=h.replace(/<div class="kd" draggable="true" data-k="(\d+)"><b>([^<]*)<\/b><div class="k">([^<]*)<\/div>/g,function(m,id,n,sv){var x=CRM.filter(function(c){return c.id==id})[0];if(!x)return m;var t=tpOf(x),c=TC[t]||TC["Cliente potencial"];return'<div class="kd" draggable="true" data-k="'+id+'"><span style="display:inline-block;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:'+c[0]+';color:'+c[1]+';margin-bottom:5px">'+t+'</span><br><b>'+n+'</b><div class="k">'+sv+'</div>'+(x.ob?'<div class="k" style="margin-top:4px;font-style:italic;opacity:.85">“'+esc(x.ob.length>60?x.ob.slice(0,60)+"…":x.ob)+'”</div>':"")});
+var np=CRM.filter(function(x){return tpOf(x)=="Cliente potencial"}).length,nc=CRM.filter(function(x){return tpOf(x)=="Cliente"}).length,ne=CRM.filter(function(x){return tpOf(x)=="Ex-cliente"}).length;
+h=h.replace('<div class="kb">','<div class="k" style="margin:0 0 10px"><b>'+np+'</b> clientes potenciais · <b>'+nc+'</b> clientes · <b>'+ne+'</b> ex-clientes</div><div class="kb">');
+h=h.replace("Arraste os cartões entre as etapas","No computador, arraste os cartões; no celular, segure o cartão por meio segundo e arraste. Arraste os cartões entre as etapas");
+return h};
+var _cm=window.crmModal;if(_cm){window.crmModal=function(id){var n0=CRM.length;_cm.apply(this,arguments);var ok=$("#kok"),kb=$("#kb");if(!ok||!kb)return;var x=id?CRM.filter(function(c){return c.id==id})[0]:null,cur=x?tpOf(x):"Cliente potencial";
+var d=document.createElement("div");d.innerHTML="<div class='k'>Tipo</div><select id='ktp'>"+TPS.map(function(t){return"<option"+(t==cur?" selected":"")+">"+t+"</option>"}).join("")+"</select>";kb.parentNode.insertBefore(d,kb.previousElementSibling);
+var ta=document.createElement("textarea");ta.id="kb";ta.rows=3;ta.value=kb.value;ta.placeholder="Observações sobre a cliente";ta.style.cssText="width:100%;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)";kb.parentNode.replaceChild(ta,kb);
+var old=ok.onclick;ok.onclick=function(){var tp=$("#ktp").value,len=CRM.length;old.call(this);var y=id?CRM.filter(function(c){return c.id==id})[0]:(CRM.length>len?CRM[CRM.length-1]:null);if(y){y.tp=tp;route()}}};try{crmModal=window.crmModal}catch(e){}}
+/* arrastar com o dedo: segura o cartão ~0,5s */
+var T={t:null,g:null,x:null,on:false,sx:0,sy:0};
+function clr(){clearTimeout(T.t);if(T.g){T.g.remove();T.g=null}T.on=false;T.x=null;document.querySelectorAll(".kc.ov").forEach(function(c){c.classList.remove("ov")})}
+document.addEventListener("touchstart",function(e){var k=e.target.closest&&e.target.closest(".kd");if(!k||e.target.closest("a"))return;var t=e.touches[0];T.sx=t.clientX;T.sy=t.clientY;T.x=k;T.t=setTimeout(function(){T.on=true;var r=k.getBoundingClientRect(),g=k.cloneNode(true);g.style.cssText="position:fixed;left:"+r.left+"px;top:"+r.top+"px;width:"+r.width+"px;opacity:.9;z-index:99999;pointer-events:none;box-shadow:0 18px 40px rgba(0,0,0,.35);transform:scale(1.03)";document.body.appendChild(g);T.g=g;T.ox=T.sx-r.left;T.oy=T.sy-r.top;if(navigator.vibrate)try{navigator.vibrate(20)}catch(_){}},450)},{passive:true});
+document.addEventListener("touchmove",function(e){var t=e.touches[0];if(!T.on){if(Math.abs(t.clientX-T.sx)>8||Math.abs(t.clientY-T.sy)>8)clearTimeout(T.t);return}e.preventDefault();T.g.style.left=(t.clientX-T.ox)+"px";T.g.style.top=(t.clientY-T.oy)+"px";document.querySelectorAll(".kc").forEach(function(c){var r=c.getBoundingClientRect();c.classList.toggle("ov",t.clientX>=r.left&&t.clientX<=r.right&&t.clientY>=r.top&&t.clientY<=r.bottom)});var kb=document.querySelector(".kb");if(kb){var br=kb.getBoundingClientRect();if(t.clientX<br.left+50)kb.scrollLeft-=14;else if(t.clientX>br.right-50)kb.scrollLeft+=14}},{passive:false});
+document.addEventListener("touchend",function(e){if(!T.on){clearTimeout(T.t);T.x=null;return}var col=document.querySelector(".kc.ov"),id=+T.x.dataset.k,x=CRM.filter(function(c){return c.id==id})[0];var go=col&&x;var st=go?+col.dataset.st:0;clr();window.__kdrag=1;setTimeout(function(){window.__kdrag=0},400);if(go){x.e=st;x.m=hoje();if(st==4&&!x.tp)x.tp="Cliente";route()}},{passive:true});
+document.addEventListener("click",function(e){if(window.__kdrag){e.stopPropagation();e.preventDefault()}},true);
+document.addEventListener("touchcancel",clr,{passive:true});
+})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
