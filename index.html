@@ -431,6 +431,31 @@ main .bw .gc{background-image:repeating-linear-gradient(to bottom,transparent 0,
 
 #mlogo{display:none}
 @media(max-width:900px){#mlogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(135deg,#2a0b4d,#6a17b8);border-radius:16px;padding:10px 14px 9px;margin:0 0 12px}#mlogo img{width:120px;height:auto;display:block}#mlogo div{font-size:7px;letter-spacing:.3em;font-weight:600;color:#e5dcf8;white-space:nowrap}}
+
+#hlogo{margin:0 0 10px}#hlogo img{width:118px;height:auto;display:block}
+@media(max-width:900px){#mlogo{display:none!important}}
+
+#hlogo{margin:0 0 8px}#hlogo img{width:68px;height:auto;display:block;opacity:.95}
+.hello .k:first-of-type,.hello>[class*="dt"]{font-size:11px!important;letter-spacing:.1em;text-transform:uppercase;opacity:.7!important}
+.hello h2{font-size:26px!important;margin:4px 0 4px!important}
+.hello p{font-size:14px;margin:0 0 16px!important}
+@media(max-width:800px){#hlogo img{width:60px}.hello h2{font-size:22px!important}#relo{font-size:19px!important;right:16px!important;top:16px!important}}
+
+.top .ico,.top .icw{height:34px;min-width:34px;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);color:var(--mu);border:1px solid var(--bd);box-shadow:none;font-weight:600}
+.top .ico svg{display:block}.top .ico:hover,.top .icw:hover{background:var(--li);color:var(--p)}
+.top .icw{padding:0 12px;color:var(--p);border-color:var(--p)}
+.top #tmm,.top #tmp{font-size:12px;min-width:32px;padding:0 6px}
+.top{gap:8px!important}.top h1{font-size:24px!important}
+.top .av{width:32px!important;height:32px!important;font-size:13px!important}
+
+/* Aparelhos de toque (tablet/celular simples): sem desfoque pesado, para o app não fechar */
+@media(pointer:coarse),(hover:none){
+*,*::before,*::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#login::before,#login::after{display:none!important}
+.hello::before,.hello::after{display:none!important}
+[style*="blur("]{filter:none!important}
+*{scroll-behavior:auto!important}
+}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1666,7 +1691,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · logo v31";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · tablet v35";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1818,7 +1843,7 @@ document.addEventListener("touchcancel",clr,{passive:true});
 })();
 
 /* ===== Saudação só com o primeiro nome ===== */
-(function(){var _d=R.dashboard;R.dashboard=function(){var h=_d.apply(this,arguments);if(typeof h!="string")return h;h=h.replace('<div class="card hello">','<div class="card hello" style="position:relative"><span id="relo" style="position:absolute;right:24px;top:20px;font-size:36px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;opacity:.95"></span>');setTimeout(reloTick,0);return h.replace(/(<h2>(?:Bom dia|Boa tarde|Boa noite)), ([^<]*)(<\/h2>)/,function(m,a,n,z){var f=n.replace(/&[a-z#0-9]+;/gi,"").trim().split(/[\s._-]+/)[0].replace(/[0-9]+$/,"");try{var sv=localStorage.getItem("troa_nome1");if(sv)f=sv;else if(/^rebeca/i.test(f))f="Rebeca"}catch(e){}if(!f)return a+z;f=f.charAt(0).toUpperCase()+f.slice(1).toLowerCase();return a+", "+f+z})}})();
+(function(){var _d=R.dashboard;R.dashboard=function(){var h=_d.apply(this,arguments);if(typeof h!="string")return h;h=h.replace('<div class="card hello">','<div class="card hello" style="position:relative"><span id="relo" style="position:absolute;right:22px;top:20px;font-size:24px;font-weight:600;letter-spacing:.02em;font-variant-numeric:tabular-nums;opacity:.9;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.14)"></span>'+(typeof LOGO_ENT!="undefined"?'<div id="hlogo"><img alt="Troä" src="'+LOGO_ENT+'"></div>':'')+'');setTimeout(reloTick,0);return h.replace(/(<h2>(?:Bom dia|Boa tarde|Boa noite)), ([^<]*)(<\/h2>)/,function(m,a,n,z){var f=n.replace(/&[a-z#0-9]+;/gi,"").trim().split(/[\s._-]+/)[0].replace(/[0-9]+$/,"");try{var sv=localStorage.getItem("troa_nome1");if(sv)f=sv;else if(/^rebeca/i.test(f))f="Rebeca"}catch(e){}if(!f)return a+z;f=f.charAt(0).toUpperCase()+f.slice(1).toLowerCase();return a+", "+f+z})}})();
 
 /* ===== Clientes: importar dos contatos do celular (Android) ou arquivo .vcf/.csv (iPhone/Google) ===== */
 (function(){
@@ -1972,6 +1997,31 @@ try{rc.start();ui(true)}catch(x){rc=null;toast("Não consegui abrir o microfone.
 (function(){function put(){try{var m=document.querySelector("main");if(!m||document.getElementById("mlogo")||typeof LOGO_ENT=="undefined")return;var d=document.createElement("div");d.id="mlogo";d.innerHTML='<img alt="Troä" src="'+LOGO_ENT+'"><div>SUA CLÍNICA DE ESTÉTICA</div>';m.insertBefore(d,m.firstChild)}catch(e){}}
 var _r=window.route;if(typeof _r=="function"){var w=function(){var r=_r.apply(this,arguments);put();return r};window.route=w;try{route=w}catch(e){}}
 setInterval(put,1500);put()})();
+
+/* ===== Sem "simulação de acesso" para quem entra: cada pessoa vê o próprio login ===== */
+(function(){function sim(){try{return sessionStorage.getItem("troa_sim")=="1"}catch(e){return false}}
+function set(v){try{v?sessionStorage.setItem("troa_sim","1"):sessionStorage.removeItem("troa_sim")}catch(e){}}
+document.addEventListener("change",function(e){if(e.target&&e.target.dataset&&e.target.dataset.pas!=null)set(true)},true);
+document.addEventListener("click",function(e){var t=e.target;if(!t||!t.closest)return;if(t.closest('[data-pa="voltar"]')||t.closest("#go"))set(false)},true);
+function clean(){try{document.querySelectorAll('#mn .ban [data-pa="voltar"]').forEach(function(b){if(!sim())b.parentNode.remove()})}catch(e){}}
+var _r=window.route;if(typeof _r=="function"){var w=function(){var r=_r.apply(this,arguments);clean();return r};window.route=w;try{route=w}catch(e){}}
+setInterval(clean,1000)})();
+
+/* ===== Barra do topo: ícones de traço (sem emoji colorido), discretos ===== */
+(function(){var S=function(d){return'<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+"</svg>"};
+var IC={bsb:[S('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),"Buscar"],sob:[S('<path d="M6 8a6 6 0 0112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/>'),"Sons e alertas"],
+vgb:[S('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),"Personalizar a visão geral"],
+lyb:[S('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>'),"Organizar o layout"],
+th:[S('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 010 17z" fill="currentColor"/>'),"Aparência"],
+mt:[S('<path d="M4 7h16M4 12h16M4 17h16"/>'),"Menu"]};
+var CK=S('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+function go(){try{Object.keys(IC).forEach(function(id){var b=document.getElementById(id);if(!b)return;var tx=(b.textContent||"").trim();
+if(b.querySelector("svg")&&b.dataset.ic==id+(b.dataset.cc||""))return;
+if(id=="lyb"&&/Concluir/i.test(tx)){b.innerHTML=CK+'<span style="margin-left:6px;font-size:12px">Concluir</span>';b.dataset.cc="1";b.dataset.ic=id+"1";b.classList.add("icw");b.title="Concluir";return}
+b.innerHTML=IC[id][0];b.title=IC[id][1];b.dataset.cc="";b.dataset.ic=id;b.classList.remove("icw");b.classList.add("ico")});
+document.querySelectorAll("#tmm,#tmp").forEach(function(b){b.classList.add("ico")})}catch(e){}}
+var _r=window.route;if(typeof _r=="function"){var w=function(){var r=_r.apply(this,arguments);go();setTimeout(go,40);return r};window.route=w;try{route=w}catch(e){}}
+setInterval(go,250);go()})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
