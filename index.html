@@ -428,6 +428,9 @@ main .bw .gc{background-image:repeating-linear-gradient(to bottom,transparent 0,
 
 :root[data-theme="lilas"] aside img.lw{filter:invert(1)}
 :root[data-theme="pb"]:not([data-mode="escuro"]) aside img.lw{filter:none}
+
+#mlogo{display:none}
+@media(max-width:900px){#mlogo{display:flex;flex-direction:column;align-items:center;gap:2px;background:linear-gradient(135deg,#2a0b4d,#6a17b8);border-radius:16px;padding:10px 14px 9px;margin:0 0 12px}#mlogo img{width:120px;height:auto;display:block}#mlogo div{font-size:7px;letter-spacing:.3em;font-weight:600;color:#e5dcf8;white-space:nowrap}}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1433,17 +1436,17 @@ document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.targe
 
 /* ---- Assistente de IA (link do chat) ---- */
 function safeUrl(u){u=String(u||"").trim();return /^https:\/\/[^\s"'<>]+$/i.test(u)?u:""}
-var CH=[];var CHB=false;var IMG=null;
+var CHI=[];var CHB=false;var IMG=null;
 function fmt(t){return esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/\n/g,"<br>")}
-function chatHtml(){if(!CH.length)return'<div class="k" style="padding:8px">Pergunte qualquer coisa de rotina, textos ou ideias. Algumas sugestões:</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+["Escreva uma legenda de Instagram sobre limpeza de pele","Mensagem para lembrar uma cliente do retorno","Ideias de campanha para o próximo mês","Roteiro de boas-vindas na recepção"].map(function(x){return'<button class="g" type="button" data-iaq="'+esc(x)+'">'+esc(x)+"</button>"}).join("")+"</div>";
- return CH.map(function(m){var u=m.role=="user";var at=m.att?'<div class="k" style="color:inherit;opacity:.85">📎 imagem anexada</div>':"";return'<div style="display:flex;justify-content:'+(u?"flex-end":"flex-start")+';margin:8px 0"><div style="max-width:82%;padding:10px 14px;border-radius:14px;'+(u?"background:var(--p);color:#fff":"background:var(--card);border:1px solid var(--bd)")+'">'+at+fmt(m.content)+"</div></div>"}).join("")+(CHB?'<div class="k" style="margin:8px 0">Pensando…</div>':"")}
+function chatHtml(){if(!CHI.length)return'<div class="k" style="padding:8px">Pergunte qualquer coisa de rotina, textos ou ideias. Algumas sugestões:</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+["Escreva uma legenda de Instagram sobre limpeza de pele","Mensagem para lembrar uma cliente do retorno","Ideias de campanha para o próximo mês","Roteiro de boas-vindas na recepção"].map(function(x){return'<button class="g" type="button" data-iaq="'+esc(x)+'">'+esc(x)+"</button>"}).join("")+"</div>";
+ return CHI.map(function(m){var u=m.role=="user";var at=m.att?'<div class="k" style="color:inherit;opacity:.85">📎 imagem anexada</div>':"";return'<div style="display:flex;justify-content:'+(u?"flex-end":"flex-start")+';margin:8px 0"><div style="max-width:82%;padding:10px 14px;border-radius:14px;'+(u?"background:var(--p);color:#fff":"background:var(--card);border:1px solid var(--bd)")+'">'+at+fmt(m.content)+"</div></div>"}).join("")+(CHB?'<div class="k" style="margin:8px 0">Pensando…</div>':"")}
 function prevDraw(){var e=$q("#iaprev");if(e)e.innerHTML=IMG?'📎 Imagem pronta para enviar <button class="g" type="button" id="iarm">Remover</button>':"Não anexe fotos de clientes (rosto ou corpo): são dados sensíveis."}
 function readImg(f){if(!f)return;if(!/^image\//.test(f.type))return toast("Escolha um arquivo de imagem.");var fr=new FileReader();fr.onload=function(){var im=new Image();im.onload=function(){var M=1024,w=im.width,h=im.height,k=Math.min(1,M/Math.max(w,h));w=Math.round(w*k);h=Math.round(h*k);var cv=document.createElement("canvas");cv.width=w;cv.height=h;cv.getContext("2d").drawImage(im,0,0,w,h);var u=cv.toDataURL("image/jpeg",0.8);IMG={mime:"image/jpeg",data:u.split(",")[1]};prevDraw()};im.onerror=function(){toast("Não consegui ler essa imagem.")};im.src=fr.result};fr.readAsDataURL(f)}
 function chatDraw(){var e=$q("#iachat");if(e){e.innerHTML=chatHtml();e.scrollTop=e.scrollHeight}var b=$q("#iasend");if(b)b.disabled=CHB}
 function chatSend(txt){txt=String(txt||"").trim();if(!txt&&IMG)txt="Use esta imagem como referência e me dê ideias.";if(!txt||CHB)return;if(/\d{3}\.?\d{3}\.?\d{3}-?\d{2}/.test(txt))return toast("Parece haver um CPF. Não envie dados de clientes ao assistente.");
- var im=IMG;IMG=null;prevDraw();CH.push({role:"user",content:txt,img:im,att:!!im});CHB=true;var i=$q("#iain");if(i)i.value="";chatDraw();
- var pl=CH.slice(-12).map(function(m,k,a){return{role:m.role,content:m.content,image:(k==a.length-1&&m.img)?m.img:undefined}});
- TROA_IA.call(pl).then(function(r){CH.push({role:"assistant",content:(r&&r.texto)||"Sem resposta."})}).catch(function(e){var lm=CH.pop();if(lm&&lm.img){IMG=lm.img;prevDraw()}toast(e.message||"Não consegui falar com o assistente.");if(i)i.value=txt}).then(function(){CHB=false;chatDraw()})}
+ var im=IMG;IMG=null;prevDraw();CHI.push({role:"user",content:txt,img:im,att:!!im});CHB=true;var i=$q("#iain");if(i)i.value="";chatDraw();
+ var pl=CHI.slice(-12).map(function(m,k,a){return{role:m.role,content:m.content,image:(k==a.length-1&&m.img)?m.img:undefined}});
+ Promise.race([TROA_IA.call(pl),new Promise(function(_,rj){setTimeout(function(){rj(new Error("A IA demorou demais. Tente de novo."))},60000)})]).then(function(r){CHI.push({role:"assistant",content:(r&&r.texto)||"Sem resposta."})}).catch(function(e){var lm=CHI.pop();if(lm&&lm.img){IMG=lm.img;prevDraw()}toast(e.message||"Não consegui falar com o assistente.");if(i)i.value=txt}).then(function(){CHB=false;chatDraw()})}
 R.assistente=function(){var o=load(),ed=lv()>=2,u=safeUrl(o.ia.link),on=window.TROA_IA&&TROA_IA.on(),h=head("Assistente de IA");
  if(on)h+='<div class="card" style="margin-bottom:12px"><b>Converse com a assistente da Troä</b><p class="k" style="margin:4px 0 10px">Textos para clientes e redes, ideias e organização. A conversa não fica salva: ao recarregar a página, ela some. Não envie dados de saúde, CPF ou documentos de clientes.</p><div id="iachat" style="height:400px;overflow:auto;border:1px solid var(--bd);border-radius:12px;padding:8px">'+chatHtml()+'</div><div style="display:flex;gap:8px;margin-top:10px;align-items:flex-end"><textarea id="iain" rows="2" placeholder="Escreva sua pergunta (Enter envia, Shift+Enter quebra a linha)" style="flex:1;font:inherit;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx)"></textarea><button class="g" id="iaatt" type="button" title="Anexar imagem de referência">📎</button><input type="file" id="iafile" accept="image/*" style="display:none"><button id="iasend" type="button">Enviar</button></div><div id="iaprev" class="k" style="margin-top:6px">Não anexe fotos de clientes (rosto ou corpo): são dados sensíveis.</div></div>';
  else h+='<div class="card" style="margin-bottom:12px"><b>Chat dentro do sistema</b><p class="k" style="margin-top:6px">Disponível no site com login, depois de configurar o servidor do assistente. Entre com sua conta para usar.</p></div>';
@@ -1663,7 +1666,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · voz v29";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · logo v31";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -1964,6 +1967,11 @@ rc.onerror=function(ev){var m=ev.error=="not-allowed"||ev.error=="service-not-al
 rc.onend=function(){rc=null;ui(false);var p=document.getElementById("iaprev");if(p&&/Ouvindo/.test(p.textContent))p.textContent="Revise o texto e toque em Enviar.";var t=document.getElementById("iain");if(t)t.focus()};
 try{rc.start();ui(true)}catch(x){rc=null;toast("Não consegui abrir o microfone.")}});
 })();
+
+/* ===== Logo no topo (celular/tablet, onde o menu lateral fica escondido) ===== */
+(function(){function put(){try{var m=document.querySelector("main");if(!m||document.getElementById("mlogo")||typeof LOGO_ENT=="undefined")return;var d=document.createElement("div");d.id="mlogo";d.innerHTML='<img alt="Troä" src="'+LOGO_ENT+'"><div>SUA CLÍNICA DE ESTÉTICA</div>';m.insertBefore(d,m.firstChild)}catch(e){}}
+var _r=window.route;if(typeof _r=="function"){var w=function(){var r=_r.apply(this,arguments);put();return r};window.route=w;try{route=w}catch(e){}}
+setInterval(put,1500);put()})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
