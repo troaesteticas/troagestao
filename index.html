@@ -1691,7 +1691,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · tablet v35";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · agenda v37";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2022,6 +2022,23 @@ b.innerHTML=IC[id][0];b.title=IC[id][1];b.dataset.cc="";b.dataset.ic=id;b.classL
 document.querySelectorAll("#tmm,#tmp").forEach(function(b){b.classList.add("ico")})}catch(e){}}
 var _r=window.route;if(typeof _r=="function"){var w=function(){var r=_r.apply(this,arguments);go();setTimeout(go,40);return r};window.route=w;try{route=w}catch(e){}}
 setInterval(go,250);go()})();
+
+/* ===== Agenda: botão "Editar agendamento" (cliente, serviço, data, horário, observação) ===== */
+(function(){var IDX=null;
+document.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest("[data-ag]");if(t&&t.dataset.ag!=="")IDX=+t.dataset.ag},true);
+function hm(m){m=Math.max(0,Math.min(1439,m));return("0"+Math.floor(m/60)).slice(-2)+":"+("0"+(m%60)).slice(-2)}
+function dl(id,arr){var u={};return'<datalist id="'+id+'">'+arr.filter(function(x){if(!x||u[x])return false;return u[x]=1}).map(function(x){return'<option value="'+esc(x)+'">'}).join("")+"</datalist>"}
+function edit(a){var P=[];try{P=PAC.map(function(p){return p.n})}catch(e){}var S=[];try{S=SV.map(function(s){return s.n})}catch(e){}var PR=AG.map(function(x){return x.pr});
+var f="font-size:16px";window.modal("<b>Editar agendamento</b><div class='k'>Cliente</div><input id='eac' list='eacl' value='"+esc(a.c)+"' style='"+f+"'>"+dl("eacl",P)+"<div class='k'>Serviço</div><input id='eas' list='easl' value='"+esc(a.s)+"' style='"+f+"'>"+dl("easl",S)+"<div class='k'>Profissional</div><input id='eap' list='eapl' value='"+esc(a.pr||"")+"' style='"+f+"'>"+dl("eapl",PR)+"<div class='k'>Data</div><input id='ead' type='date' value='"+esc(a.d)+"' style='"+f+"'><div style='display:grid;grid-template-columns:1fr 1fr;gap:8px'><div><div class='k'>Início</div><input id='eah1' type='time' value='"+esc(a.h1)+"' style='"+f+"'></div><div><div class='k'>Fim</div><input id='eah2' type='time' value='"+esc(a.h2)+"' style='"+f+"'></div></div><div class='k'>Observação</div><textarea id='eao' rows='3' style='"+f+"'>"+esc(a.ob||"")+"</textarea><div id='eam' class='k' style='color:#d14a5a'></div><div style='display:flex;gap:8px;flex-wrap:wrap;margin-top:8px'><button id='eaok' type='button'>Salvar alterações</button><button id='eacn' type='button' class='g'>Cancelar</button></div>");
+document.getElementById("eacn").onclick=function(){document.getElementById("md").style.display="none"};
+document.getElementById("eaok").onclick=function(){var c=document.getElementById("eac").value.trim(),s=document.getElementById("eas").value.trim(),d=document.getElementById("ead").value,h1=document.getElementById("eah1").value,h2=document.getElementById("eah2").value,m=document.getElementById("eam");
+if(c.length<2||!s||!d||!h1||!h2){m.textContent="Preencha cliente, serviço, data e horários.";return}
+if(tmin(h2)<=tmin(h1)){m.textContent="O horário de fim precisa ser depois do início.";return}
+var cf=AG.filter(function(x){return x!==a&&x.d==d&&x.st!="Cancelado"&&(x.pr||"")==(document.getElementById("eap").value.trim()||"")&&tmin(x.h1)<tmin(h2)&&tmin(h1)<tmin(x.h2)})[0];
+if(cf&&!confirm("Já existe "+cf.c+" nesse horário ("+cf.h1+" – "+cf.h2+"). Salvar mesmo assim?"))return;
+a.c=c;a.s=s;a.d=d;a.h1=h1;a.h2=h2;a.pr=document.getElementById("eap").value.trim()||a.pr;a.ob=document.getElementById("eao").value.trim();
+document.getElementById("md").style.display="none";try{route()}catch(e){}toast("Agendamento atualizado: "+fd(d)+" · "+h1+" – "+h2)}}
+var _m=window.modal;if(typeof _m=="function"){var w=function(html){var r=_m.apply(this,arguments);try{if(typeof html=="string"&&html.indexOf("id='ntbox'")>-1&&html.indexOf("id='arc'")>-1){var b=document.getElementById("arc").parentNode.parentNode,a=AG[IDX];if(a&&b&&!document.getElementById("aedt")){var x=document.createElement("div");x.style.cssText="margin:6px 0 10px";x.innerHTML='<button id="aedt" type="button">✎ Editar horário / agendamento</button>';b.insertBefore(x,b.children[2]||null);document.getElementById("aedt").onclick=function(){var e=document.getElementById("aed");if(e)e.click();else edit(a)}}}}catch(e){}return r};window.modal=w;try{modal=w}catch(e){}}})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
