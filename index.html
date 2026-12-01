@@ -1691,7 +1691,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · agenda v37";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · servicos v40";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2039,6 +2039,24 @@ if(cf&&!confirm("Já existe "+cf.c+" nesse horário ("+cf.h1+" – "+cf.h2+"). S
 a.c=c;a.s=s;a.d=d;a.h1=h1;a.h2=h2;a.pr=document.getElementById("eap").value.trim()||a.pr;a.ob=document.getElementById("eao").value.trim();
 document.getElementById("md").style.display="none";try{route()}catch(e){}toast("Agendamento atualizado: "+fd(d)+" · "+h1+" – "+h2)}}
 var _m=window.modal;if(typeof _m=="function"){var w=function(html){var r=_m.apply(this,arguments);try{if(typeof html=="string"&&html.indexOf("id='ntbox'")>-1&&html.indexOf("id='arc'")>-1){var b=document.getElementById("arc").parentNode.parentNode,a=AG[IDX];if(a&&b&&!document.getElementById("aedt")){var x=document.createElement("div");x.style.cssText="margin:6px 0 10px";x.innerHTML='<button id="aedt" type="button">✎ Editar horário / agendamento</button>';b.insertBefore(x,b.children[2]||null);document.getElementById("aedt").onclick=function(){var e=document.getElementById("aed");if(e)e.click();else edit(a)}}}}catch(e){}return r};window.modal=w;try{modal=w}catch(e){}}})();
+
+/* ===== Agendamento: "+ Adicionar outro serviço" (novo e edição), sem precisar digitar vírgula ===== */
+(function(){function dm(s){s=String(s||"");var h=/(\d+)\s*h/.exec(s),m=/(\d+)\s*min/.exec(s);return(h?+h[1]*60:0)+(m?+m[1]:0)}
+function sf(n){var q=nk(n);return SV.filter(function(s){return nk(s.n)==q})[0]}
+function parts(v){return String(v||"").split(",").map(function(x){return x.trim()}).filter(Boolean)}
+function wire(inp,kind){var box=document.createElement("div");box.id="msbox";var opts='<option value="">+ Adicionar outro serviço…</option>'+SV.map(function(s,i){return'<option value="'+i+'">'+esc(s.n)+(s.p?" · "+brl(Math.round(s.p*100)):"")+"</option>"}).join("");
+box.innerHTML='<select id="msv" style="margin-top:6px">'+opts+'</select><div id="mch" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"></div>';inp.insertAdjacentElement("afterend",box);
+var mm=document.querySelector("#md #"+(kind=="n"?"nm":"em")),pp=document.querySelector("#md #"+(kind=="n"?"np2":"ep"));
+function adj(s,sg){if(!s||kind=="n")return;if(mm&&dm(s.du))mm.value=Math.max(5,(parseInt(mm.value,10)||0)+sg*dm(s.du));if(pp&&s.p)pp.value=Math.max(0,Math.round(((parseFloat(pp.value)||0)+sg*s.p)*100)/100)}
+function chips(){var c=document.getElementById("mch");c.innerHTML=parts(inp.value).map(function(n,i){return'<span style="display:inline-flex;align-items:center;gap:6px;background:var(--li);color:var(--p);border-radius:999px;padding:5px 6px 5px 11px;font-size:13px;font-weight:600">'+esc(n)+'<button type="button" data-rm="'+i+'" style="border:0;background:rgba(0,0,0,.08);color:inherit;border-radius:50%;width:20px;height:20px;padding:0;line-height:1;cursor:pointer">✕</button></span>'}).join("")}
+function setv(a){inp.value=a.join(", ");if(kind=="n")inp.dispatchEvent(new Event("change"));chips()}
+document.getElementById("msv").onchange=function(){var s=SV[+this.value];this.value="";if(!s)return;var a=parts(inp.value);a.push(s.n);inp.value=a.join(", ");if(kind=="n")inp.dispatchEvent(new Event("change"));else adj(s,1);chips()};
+document.getElementById("mch").onclick=function(e){var b=e.target.closest("[data-rm]");if(!b)return;var a=parts(inp.value),r=a.splice(+b.dataset.rm,1);inp.value=a.join(", ");if(kind=="n")inp.dispatchEvent(new Event("change"));else adj(sf(r[0]),-1);chips()};
+inp.addEventListener("input",chips);chips()}
+var _m=window.modal;if(typeof _m=="function"){var w=function(html){var r=_m.apply(this,arguments);try{if(typeof html=="string"){var k=html.indexOf('id="ns"')>-1&&html.indexOf('id="nok"')>-1?"n":html.indexOf('id="es"')>-1&&html.indexOf('id="eok"')>-1?"e":"";if(k){var i=document.getElementById(k=="n"?"ns":"es");if(i&&!document.getElementById("msbox"))wire(i,k)}}}catch(e){}return r};window.modal=w;try{modal=w}catch(e){}}})();
+
+/* ===== Corrige conflito de nome: o e-mail do login (#em) atrapalhava o campo "Duração" da edição ===== */
+(function(){function fx(){try{var l=document.getElementById("login");if(!l)return;var hid=getComputedStyle(l).display=="none";var a=l.querySelector("#em"),b=l.querySelector("#em__l");if(hid&&a)a.id="em__l";else if(!hid&&b)b.id="em"}catch(e){}}setInterval(fx,300);fx()})();
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
