@@ -471,6 +471,39 @@ main .bw .gc{background-image:repeating-linear-gradient(to bottom,transparent 0,
 .mpgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin-top:10px}
 .mpit{border:1px solid var(--bd);border-radius:12px;padding:8px;cursor:pointer;background:var(--card)}.mpit:hover{border-color:var(--p)}.mpiw{margin-top:6px}
 @media(max-width:820px){#mpov .mpb{flex-direction:column}#mpov .mpr{width:auto}#mpsvg{max-height:62vh}}
+/* ===== Declaração e Recibo · moderno, preto e branco ===== */
+body .dcw{font-family:Montserrat,Lato,sans-serif;font-weight:500;color:#111;text-align:left;background:#fff}
+body .dcw .arc{display:none}
+body .dcw .lgo{left:58px;top:58px;width:118px;filter:grayscale(1) contrast(1.4) brightness(.1)}
+body .dcw .t1{left:auto;right:58px;top:62px;font:800 13px Montserrat,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#111;text-align:right}
+body .dcw .t2{left:auto;right:58px;top:84px;font:600 9.5px Montserrat,sans-serif;letter-spacing:.34em;color:#666;text-align:right}
+body .dcw .t1::after{content:"";display:block}
+body .dcw .lgo+.t1{}
+body .dcw .t3{left:58px;right:58px;top:206px;font:800 30px/1.15 Montserrat,sans-serif;letter-spacing:.02em;color:#111;border:0;padding:30px 0 0;margin:0;text-align:left;position:absolute}
+body .dcw .t3::before{content:"";position:absolute;left:0;top:0;width:64px;height:6px;background:#111}
+body .rcw .t3{top:176px!important;font-size:28px}
+body .dcw .pp{left:58px;right:58px;top:352px;font:500 16px/30px Montserrat,sans-serif;color:#111;text-align:left}
+body .dcw .pp p{margin:0 0 26px}
+body .dcw .pp p:first-child{font-size:18px;line-height:32px;font-weight:600}
+body .dcw .dt{left:58px;right:58px;top:690px;text-align:left;font:600 14px Montserrat,sans-serif;color:#111;letter-spacing:.02em}
+body .dcw .sg{left:58px;right:auto;top:752px;width:300px;text-align:left}
+body .dcw .sg img{margin:0;width:140px;filter:grayscale(1) contrast(1.5)}
+body .dcw .sg div{border-top:2px solid #111;margin-top:4px;padding-top:8px;font:700 12px Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#111}
+body .dcw .ft{height:56px;background:#000;font:500 11px Montserrat,sans-serif;letter-spacing:.1em;gap:14px}
+body .dcw .ft img{filter:grayscale(1)}
+/* recibo */
+body .rcw .rbd{left:58px;right:58px;top:256px;gap:14px}
+body .rcw .rr{gap:28px}
+body .rcw .rl{font:700 8.5px Montserrat,sans-serif;letter-spacing:.2em;color:#666;margin-bottom:2px}
+body .rcw .rv{border:0;border-bottom:1.5px solid #111;border-radius:0;background:transparent;padding:4px 0 6px;min-height:28px;font:600 14px Montserrat,sans-serif;color:#111}
+body .rcw .rbn{background:transparent;border-radius:0;padding:0;font:500 13px Montserrat,sans-serif;color:#111;border-left:4px solid #111;padding-left:12px}
+body .rcw .rsg{left:58px;right:auto;top:860px;width:320px;text-align:left}
+body .rcw .rsg img{margin:0 0 -6px;filter:grayscale(1) contrast(1.5)}
+body .rcw .rln{width:100%;border-top:2px solid #111;margin:0}
+body .rcw .rlb{font:700 10px Montserrat,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#111;margin-top:6px}
+body .rcw .rad{top:990px;font:500 9px/1.6 Montserrat,sans-serif;color:#555}
+body .rcw .ft{background:#000}
+@media print{body .dcw .lgo,body .dcw .sg img,body .rcw .rsg img{filter:grayscale(1) contrast(1.4)}}
 @media(max-width:800px){
 aside{transform:translateX(-100%)!important;width:84vw;max-width:310px;z-index:20;transition:transform .22s}
 aside.mo{transform:none!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -1706,7 +1739,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · zero v48";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · layout v49";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
