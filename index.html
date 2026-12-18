@@ -1706,7 +1706,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · faturamento v46";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · banco v47";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2382,13 +2382,20 @@ function pull(){return api("GET","/rest/v1/dados?select=chave,valor,atualizado_e
  if(perfil&&perfil.papel=="dono"){KEYS.forEach(function(k){if(!have[k]&&localStorage.getItem(k)!=null)dirty[k]=1})}
  return changed})}
 /* ---- enviar para a nuvem ---- */
+var DEN={};
 function sched(){clearTimeout(timer);timer=setTimeout(flush,1500)}
-function flush(){var ks=Object.keys(dirty);if(!ks.length||!S||!READY)return;dirty={};setSt("env");
+function flush(){var ks=Object.keys(dirty).filter(function(k){return!DEN[k]});if(!ks.length||!S||!READY)return;dirty={};setSt("env");
  var rows=[];ks.forEach(function(k){var raw=localStorage.getItem(k);if(raw==null)return;var v;try{v=JSON.parse(raw)}catch(e){v=null}if(v===null)v={__raw:raw};var t=new Date().toISOString();known[k]=t;rows.push({chave:k,valor:v,atualizado_em:t,atualizado_por:S.uid})});
  if(!rows.length)return;
- api("POST","/rest/v1/dados?on_conflict=chave",rows,{Prefer:"resolution=merge-duplicates,return=minimal"}).then(function(){setSt("ok")}).catch(function(e){ks.forEach(function(k){dirty[k]=1});setSt("err");clearTimeout(timer);timer=setTimeout(flush,8000)})}
-Storage.prototype.setItem=function(k,v){if(this===localStorage&&KEYS.indexOf(k)>=0){if(HOLD)return;ORIG.call(this,k,v);if(READY){dirty[k]=1;sched()}return}return ORIG.call(this,k,v)};
-window.addEventListener("beforeunload",function(){if(!READY||!S||!Object.keys(dirty).length)return;var rows=[];Object.keys(dirty).forEach(function(k){var raw=localStorage.getItem(k);if(raw==null)return;var v;try{v=JSON.parse(raw)}catch(e){v=null}if(v===null)v={__raw:raw};rows.push({chave:k,valor:v,atualizado_em:new Date().toISOString(),atualizado_por:S.uid})});
+ var HD={Prefer:"resolution=merge-duplicates,return=minimal"},PU="/rest/v1/dados?on_conflict=chave";
+ function retry(ls){ls.forEach(function(k){dirty[k]=1});setSt("err");clearTimeout(timer);timer=setTimeout(flush,8000)}
+ api("POST",PU,rows,HD).then(function(){setSt("ok")}).catch(function(e){
+  if(e&&e.status==403&&rows.length>1){ /* o servidor recusou algum bloco: envia um por um e deixa de tentar o que for recusado */
+   Promise.all(rows.map(function(r){return api("POST",PU,[r],HD).then(function(){return 0}).catch(function(e2){if(e2&&e2.status==403){DEN[r.chave]=1;return 0}return r.chave})})).then(function(f){f=f.filter(Boolean);if(f.length)retry(f);else setSt("ok")});return}
+  if(e&&e.status==403&&rows.length==1){DEN[rows[0].chave]=1;setSt("ok");return}
+  retry(ks)})}
+Storage.prototype.setItem=function(k,v){if(this===localStorage&&KEYS.indexOf(k)>=0){if(HOLD)return;ORIG.call(this,k,v);if(READY&&!DEN[k]){dirty[k]=1;sched()}return}return ORIG.call(this,k,v)};
+window.addEventListener("beforeunload",function(){if(!READY||!S||!Object.keys(dirty).length)return;var rows=[];Object.keys(dirty).forEach(function(k){if(DEN[k])return;var raw=localStorage.getItem(k);if(raw==null)return;var v;try{v=JSON.parse(raw)}catch(e){v=null}if(v===null)v={__raw:raw};rows.push({chave:k,valor:v,atualizado_em:new Date().toISOString(),atualizado_por:S.uid})});
  try{var b=JSON.stringify(rows);if(b.length<60000)fetch(C.url+"/rest/v1/dados?on_conflict=chave",{method:"POST",keepalive:true,headers:{apikey:C.key,Authorization:"Bearer "+S.at,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates,return=minimal"},body:b})}catch(e){}});
 /* ---- receber mudanças feitas por outras pessoas ---- */
 function busy(){var a=document.activeElement,md=$q("#md");return(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||(md&&md.style.display&&md.style.display!="none")||Object.keys(dirty).length>0}
