@@ -1706,7 +1706,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · banco v47";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · zero v48";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2249,6 +2249,29 @@ R.socios=function(){
  o+='<tr><td><b>Total</b></td><td style="text-align:right"><b>'+brl2(D.vend)+'</b></td><td style="text-align:right"><b>'+brl2(D.rec)+'</b></td><td></td></tr></table></div>';
  return o};
 document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-socm]");if(!b||b.disabled)return;var n=+b.dataset.socm,cur=hoje().slice(0,7);SOCM=n==0?cur:shift(SOCM||cur,n);if(SOCM>cur)SOCM=cur;route()});
+})();
+
+/* ===== Começar do zero (mantém clientes) · só Proprietária ===== */
+(function(){
+function ehProp(){try{return window.PERM&&PERM.P_get().as=="Proprietária"&&PERM.lvl("seg")>=3}catch(e){return false}}
+function card(){return'<div class="card" style="margin-top:14px"><b>Começar do zero (manter clientes)</b><p class="k">Apaga o histórico de uso (agenda, leads, financeiro e orçamentos) para você começar um período novo. Antes de apagar, o sistema baixa um arquivo de backup. Ação só para proprietárias.</p><button class="g" data-zero="1">Começar do zero…</button></div>'}
+var _s=R.seguranca;if(typeof _s=="function")R.seguranca=function(){return _s.apply(this,arguments)+(ehProp()?card():"")};
+function backup(){var o={};Object.keys(localStorage).forEach(function(k){if(/^troa_.*_v\d+$/.test(k)&&k.indexOf("sess")<0&&k.indexOf("auth")<0)o[k]=localStorage.getItem(k)});
+ var b=new Blob([JSON.stringify({feito_em:new Date().toISOString(),dados:o})],{type:"application/json"}),n="troa-backup-antes-de-limpar-"+hoje()+".json";
+ try{if(window.FINX&&FINX.saveFile){FINX.saveFile(n,b);return n}}catch(e){}
+ var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=n;document.body.appendChild(a);a.click();a.remove();return n}
+document.addEventListener("click",function(ev){
+ var z=ev.target.closest&&ev.target.closest("[data-zero]");if(!z)return;if(!ehProp())return;
+ if(z.dataset.zero=="1"){modal('<b>Começar do zero</b><p class="k" style="margin-top:8px"><b>Vai ser apagado:</b> todos os agendamentos, os leads do CRM, todos os lançamentos financeiros e todos os orçamentos.</p><p class="k"><b>Continua como está:</b> clientes, serviços e preços, documentos assinados, pasta sanitária, estoque, equipamentos, mapas de procedimentos, demandas, equipe, permissões e configurações.</p><p class="k">Um arquivo de backup será baixado antes. Guarde esse arquivo. Isso não pode ser desfeito pelo sistema.</p><label class="k" style="display:grid;gap:4px">Para confirmar, digite LIMPAR<input id="zr-t" autocomplete="off"></label><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="zr-go" disabled data-zero="2">Apagar e começar do zero</button><button class="g" id="cl">Cancelar</button></div>');
+  var t=$("#zr-t"),g=$("#zr-go");if(t&&g)t.oninput=function(){g.disabled=t.value.trim().toUpperCase()!="LIMPAR"};return}
+ if(z.dataset.zero=="2"){var g2=$("#zr-go");if(!g2||g2.disabled)return;g2.disabled=true;g2.textContent="Apagando… aguarde";
+  var n=backup();
+  try{if(window.FINX){FINX.init&&FINX.init();try{FINX.audit&&FINX.audit("Limpeza para começar do zero (agenda, CRM, financeiro, orçamentos)")}catch(e){}["lanc","vendas","transf"].forEach(function(k){var L=FINX.FIN[k];if(L&&L.length!=null)L.length=0});FINX.save&&FINX.save()}}catch(e){}
+  try{AG.length=0;CRM.length=0}catch(e){}
+  try{localStorage.setItem("troa_orc_v1","[]")}catch(e){}
+  toast("Backup baixado ("+n+"). Apagando e sincronizando…");
+  setTimeout(function(){location.reload()},6500)}
+});
 })();
 
 /* ===== Chat da equipe ===== */
