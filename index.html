@@ -1739,7 +1739,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · obs v50";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · leads v51";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2307,6 +2307,44 @@ document.addEventListener("click",function(ev){
 });
 })();
 
+/* ===== Leads dos anúncios e do Direct -> CRM (coluna "Novo contato") ===== */
+(function(){
+var busy=false,FO="todos";
+function okNivel(){try{return PERM.lvl("crm")>=2}catch(e){return false}}
+function arroba(u){return"@"+String(u).replace(/^@/,"")}
+function nomeDe(l){return l.nome||(l.usuario?arroba(l.usuario):"Contato do Instagram")}
+function cartao(l){var ob=[];if(l.usuario)ob.push(arroba(l.usuario));if(l.mensagem)ob.push(l.mensagem);
+ return{id:++KN,n:nomeDe(l),s:(l.origem=="anuncio"&&l.anuncio_titulo)||"",v:0,e:0,o:l.origem=="anuncio"?"Campanha":"Instagram",r:"",tel:l.telefone||"",ob:ob.join(" · "),m:hoje(),lid:l.id,org:l.origem=="anuncio"?"anuncio":"organico"}}
+function importar(){
+ if(busy||!window.TROA_API||!(window.TROA_PRONTO&&window.TROA_PRONTO())||!okNivel())return Promise.resolve();
+ busy=true;
+ return window.TROA_API("GET","/rest/v1/leads_entrada?status=eq.novo&select=id,canal,origem,nome,usuario,telefone,mensagem,anuncio_titulo&order=criado_em.asc&limit=25").then(function(L){
+  L=Array.isArray(L)?L:[];if(!L.length)return;
+  var novos=0;
+  L.forEach(function(l){if(!CRM.some(function(c){return c.lid==l.id})){CRM.push(cartao(l));novos++}});
+  if(novos){try{if(typeof coreSave=="function")coreSave()}catch(e){}
+   if(/^#?crm/.test(location.hash)&&!document.querySelector("#md[style*='block']"))route();
+   toast(novos==1?"1 lead novo no CRM":novos+" leads novos no CRM")}
+  /* só marca como importado depois de o cartão estar guardado */
+  return Promise.all(L.map(function(l){return window.TROA_API("PATCH","/rest/v1/leads_entrada?id=eq."+encodeURIComponent(l.id)+"&status=eq.novo",{status:"importado",importado_em:new Date().toISOString()},{Prefer:"return=minimal"}).catch(function(){})}))
+ }).catch(function(){}).then(function(){busy=false})}
+window.TROA_LEADS_IMPORTAR=importar;
+setTimeout(importar,5000);setInterval(importar,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(importar,800)});
+/* etiqueta Anúncio / Orgânico e filtro no quadro do CRM */
+var _rc=R.crm;
+R.crm=function(){var h=_rc.apply(this,arguments);
+ try{var tem=CRM.some(function(c){return c.org});if(!tem){FO="todos";return h}
+  h=h.replace(/(<div class="kd" draggable="true" data-k="(\d+)")>((?:<span[^>]*>[^<]*<\/span>)?)/g,function(m,ab,id,tipo){var x=CRM.filter(function(c){return c.id==id})[0],og=x&&x.org||"";
+   if(FO!="todos"&&FO!=og)return ab+' style="display:none">'+tipo;
+   if(!og)return m;
+   return m+'<span style="display:inline-block;font-size:10px;font-weight:700;line-height:1.3;padding:2px 8px;border-radius:999px;border:1px solid currentColor;margin:0 0 5px 4px;opacity:.85">'+(og=="anuncio"?"Anúncio":"Orgânico")+"</span>"});
+  var ch='<div class="tabs" style="margin:0 0 10px;flex-wrap:wrap">'+[["todos","Todos"],["anuncio","Só anúncios"],["organico","Só orgânicos"]].map(function(t){return'<button data-crmf="'+t[0]+'"'+(FO==t[0]?' class="on"':"")+">"+t[1]+"</button>"}).join("")+"</div>";
+  h=h.replace('<div class="kb">',ch+'<div class="kb">')}catch(e){}
+ return h};
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-crmf]");if(!b)return;FO=b.dataset.crmf;route()});
+})();
+
 /* ===== Chat da equipe ===== */
 var CH={msgs:[],perf:{},sig:"",lido:null,tm:null,pend:{},unread:0,ment:0,bg:0,att:null,rec:null,rt:null,sg:{},defer:0,sending:0};
 var CCOL=["#8b1fe0","#d946ef","#e11d48","#ea580c","#ca8a04","#16a34a","#0d9488","#0284c7","#4f46e5","#475569"];
@@ -2489,7 +2527,7 @@ function go(){msg("");var e=ident($q("#em").value),p=$q("#pw").value;if(!e)retur
  msg("Entrando…",true);req("POST","/auth/v1/token?grant_type=password",{email:e,password:p}).then(function(j){setSess(j);try{var rb=document.getElementById("sbrm");if(!rb||rb.checked)ORIG.call(localStorage,LK,shown(e));else localStorage.removeItem(LK)}catch(_){}return afterAuth()}).catch(function(x){msg(tr(x.message))})}
 document.addEventListener("click",function(ev){var t=ev.target;if(t.id=="sbtg"){ev.preventDefault();mode=mode=="up"?"in":"up";uiLogin()}
  else if(t.id=="sbfg"){ev.preventDefault();var e=ident($q("#em").value);if(!e)return msg("Digite seu usuário ou e-mail acima e toque em Esqueci a senha de novo.");if(/@troa\.app$/.test(e))return msg("Peça à proprietária para redefinir sua senha em Usuários.");recover(e,function(){msg("Enviamos um e-mail para "+e+" com o link para criar uma nova senha.",true)})}});
-window.TROA_API=function(m,p,b,h){return api(m,p,b,h)};window.TROA_BASE=function(){return C.url};window.TROA_UP=function(path,blob){return ensure().then(function(){return fetch(C.url+"/storage/v1/object/chat/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+S.at,"Content-Type":blob.type||"application/octet-stream"},body:blob}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.error))||("Erro "+r.status));return j})})})};window.TROA_UID=function(){return S&&S.uid};window.TROA_IG={call:function(b){return req("POST","/functions/v1/super-processor",b,null,true)}};window.TROA_IA={on:function(){return !!(READY&&S)},call:function(m){return req("POST","/functions/v1/bright-action",{messages:m},null,true)}};
+window.TROA_API=function(m,p,b,h){return api(m,p,b,h)};window.TROA_PRONTO=function(){return READY};window.TROA_BASE=function(){return C.url};window.TROA_UP=function(path,blob){return ensure().then(function(){return fetch(C.url+"/storage/v1/object/chat/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:{apikey:C.key,Authorization:"Bearer "+S.at,"Content-Type":blob.type||"application/octet-stream"},body:blob}).then(function(r){return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}if(!r.ok)throw new Error((j&&(j.message||j.error))||("Erro "+r.status));return j})})})};window.TROA_UID=function(){return S&&S.uid};window.TROA_IG={call:function(b){return req("POST","/functions/v1/super-processor",b,null,true)}};window.TROA_IA={on:function(){return !!(READY&&S)},call:function(m){return req("POST","/functions/v1/bright-action",{messages:m},null,true)}};
 function recover(email,ok){req("POST","/auth/v1/recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email:email}).then(ok).catch(function(x){toast(tr(x.message))})}
 /* ---- trocar a própria senha ---- */
 function pwModal(){modal("<b>Definir minha senha</b><div class='dfm' style='margin-top:8px'><label class='k' style='display:grid;gap:3px'>Nova senha (6 números)<input id='np1' type='password' inputmode='numeric' maxlength='6' autocomplete='new-password'></label><label class='k' style='display:grid;gap:3px'>Repita a nova senha<input id='np2' type='password' inputmode='numeric' maxlength='6' autocomplete='new-password'></label></div><div class='k' id='npm'></div><button id='npk'>Salvar senha</button>");
