@@ -1739,7 +1739,7 @@ var RFD={"Vendas por mês":1,"Procedimentos que mais venderam":1,"Resumo":0,"Por
 function rfoGet(){try{return JSON.parse(localStorage.getItem("troa_rfo")||"{}")||{}}catch(e){return{}}}
 function finApply(){if(!$q("#rfcl"))return;var st=rfoGet();[].forEach.call(document.querySelectorAll(".card"),function(c){var b=[].filter.call(c.querySelectorAll("b"),function(x){return RFD.hasOwnProperty(x.textContent.trim())})[0];if(!b||c.classList.contains("rfs"))return;var t=b.textContent.trim(),hd=b.parentNode;if(hd!==c&&hd.parentNode!==c)return;if(hd===c){hd=document.createElement("div");c.insertBefore(hd,b);hd.appendChild(b)}hd.classList.add("rfh");hd.setAttribute("data-rfk",t);var sm=document.createElement("span");sm.className="k rfsm";sm.textContent=RFSM[t]||"";hd.insertBefore(sm,hd.querySelector(".tabs")||null);var ar=document.createElement("span");ar.className="rfa";ar.textContent="▾";hd.appendChild(ar);c.classList.add("rfs");var open=st.hasOwnProperty(t)?st[t]:!!RFD[t];if(!open)c.classList.add("closed")})}
 document.addEventListener("click",function(e){var h=e.target.closest&&e.target.closest(".rfh");if(!h||e.target.closest("button,a,input,select"))return;var c=h.parentNode,t=h.getAttribute("data-rfk");c.classList.toggle("closed");var st=rfoGet();st[t]=!c.classList.contains("closed");try{localStorage.setItem("troa_rfo",JSON.stringify(st))}catch(x){}});
-(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · leads v51";document.body.appendChild(v)})();
+(function(){var v=document.createElement("div");v.id="vers";v.textContent="Versão 27/11 · leads v52";document.body.appendChild(v)})();
 /* Financeiro: balanço, esforço, formas de pagamento e receita x despesa do ano */
 RF.ano=RF.ano||hoje().slice(0,4);
 RFD["Balanço financeiro no período"]=1;RFD["Resumo do esforço do período"]=1;RFD["Recebimentos por forma de pagamento"]=1;RFD["Receita × despesa do ano"]=1;
@@ -2312,9 +2312,9 @@ document.addEventListener("click",function(ev){
 var busy=false,FO="todos";
 function okNivel(){try{return PERM.lvl("crm")>=2}catch(e){return false}}
 function arroba(u){return"@"+String(u).replace(/^@/,"")}
-function nomeDe(l){return l.nome||(l.usuario?arroba(l.usuario):"Contato do Instagram")}
-function cartao(l){var ob=[];if(l.usuario)ob.push(arroba(l.usuario));if(l.mensagem)ob.push(l.mensagem);
- return{id:++KN,n:nomeDe(l),s:(l.origem=="anuncio"&&l.anuncio_titulo)||"",v:0,e:0,o:l.origem=="anuncio"?"Campanha":"Instagram",r:"",tel:l.telefone||"",ob:ob.join(" · "),m:hoje(),lid:l.id,org:l.origem=="anuncio"?"anuncio":"organico"}}
+function nomeDe(l){return l.nome||(l.usuario?arroba(l.usuario):(l.canal=="whatsapp"?"Contato do WhatsApp":"Contato do Instagram"))}
+function cartao(l){var ob=[];if(l.usuario)ob.push(arroba(l.usuario));if(l.canal=="whatsapp")ob.unshift("WhatsApp");if(l.mensagem)ob.push(l.mensagem);
+ return{id:++KN,n:nomeDe(l),s:(l.origem=="anuncio"&&l.anuncio_titulo)||"",v:0,e:0,o:l.origem=="anuncio"?"Campanha":(l.canal=="whatsapp"?"Outro":"Instagram"),r:"",tel:l.telefone||"",ob:ob.join(" · "),m:hoje(),lid:l.id,org:l.origem=="anuncio"?"anuncio":"organico"}}
 function importar(){
  if(busy||!window.TROA_API||!(window.TROA_PRONTO&&window.TROA_PRONTO())||!okNivel())return Promise.resolve();
  busy=true;
